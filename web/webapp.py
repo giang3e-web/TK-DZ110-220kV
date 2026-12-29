@@ -331,14 +331,33 @@ def _make(kind: str) -> Path:
                 z.write(src, "du_an/" + Path(src).name)
                 txt = (PROJ / "project.toml").read_text(encoding="utf-8").replace(json.dumps(src), json.dumps(Path(src).name))
                 z.writestr("du_an/project.toml", txt)
+    elif kind in ("ban_ve", "binh_do", "so_do_cot", "bang_ke", "cang_day"):
+        from ddk.report import ban_ve as BV
+        scale = float(((STATE.get("raw") or {}).get("cad") or {}).get("scale") or 1.0)
+        if kind == "ban_ve":
+            extra = [_make("xlsx"), _make("docx")]
+            p = BV.zip_drawing_set(res, OUT / "ban_ve.zip", scale, extra)
+        else:
+            fn, name = {"binh_do": (lambda r, q: BV.write_plan_dxf(r, q, scale), "binh_do_tuyen.dxf"),
+                        "so_do_cot": (BV.write_towers_dxf, "so_do_cot.dxf"), "bang_ke": (BV.write_tower_table_dxf, "bang_ke_cot.dxf"),
+                        "cang_day": (BV.write_stringing_dxf, "bang_cang_day.dxf")}[kind]
+            p = OUT / name
+            fn(res, p)
     elif kind == "tat_ca":
         files = [_make(k) for k in ("xlsx", "docx", "dxf", "md", "json")]
+        if res.towers:
+            from ddk.report import ban_ve as BV
+            scale = float(((STATE.get("raw") or {}).get("cad") or {}).get("scale") or 1.0)
+            files += BV.write_drawing_set(res, OUT / "ban_ve", scale)
         if STATE.get("dzt_src"):
             files.append(_make("dzt"))
         p = OUT / "ket_qua_ddk.zip"
         with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+            seen = set()
             for f in files:
-                z.write(f, "ket_qua/" + f.name)
+                if f.name not in seen:
+                    seen.add(f.name)
+                    z.write(f, "ket_qua/" + f.name)
     else:
         raise ValueError(kind)
     return Path(p)

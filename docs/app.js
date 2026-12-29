@@ -229,8 +229,9 @@ async function runLine() {
     LRES = await call("run_line", JSON.stringify(data));
     LRES._ms = performance.now() - t0;
     renderLineResult();
-  } catch (e) { showErr("lineErr", pyErr(e)); }
+  } catch (e) { showErr("lineErr", pyErr(e)); LRES = null; }
   busy("");
+  return LRES;
 }
 
 // ---------------------------------------------------------------- đường dây: kết quả
@@ -241,7 +242,7 @@ function renderLineResult() {
   const find = n ? `${n} cột${bad ? `, ${bad} hạng mục không đạt` : ", tất cả hạng mục kiểm tra đạt"}` : (bad ? `${bad} hạng mục không đạt` : "Tất cả hạng mục kiểm tra đạt");
   const dlBtn = [["xlsx", "Excel tính toán"], ["docx", "Thuyết minh Word"], ["dxf", "Trắc dọc DXF (.zip)"], ["md", "Báo cáo .md"], ["json", "Kết quả .json"]];
   if (r.co_dzt) dlBtn.push(["dzt", "File _ddk.dzt (.zip)"]);
-  dlBtn.push(["zip", "Dự án .zip"], ["tat_ca", "Tất cả (.zip)"]);
+  dlBtn.push(["ban_ve", "Bộ bản vẽ DXF (.zip)"], ["zip", "Dự án .zip"], ["tat_ca", "Tất cả (.zip)"]);
   const sub = [["kt", "Kiểm tra"], ["cot", "Cột"], ["kc", "Khoảng cột"], ["kn", "Khoảng néo, căng dây"], ["dien", "Điện, cách điện"], ["kl", "Khối lượng"], ["gd", "Giả định"]];
   $("lineOut").innerHTML = `
     <p class="find ${bad ? "bad" : ""}">${esc(find)}</p>
@@ -504,6 +505,12 @@ async function boot() {
     else renderLineForm();
     renderQuick();
     renderTramForm();
+    // cho thẻ Bình đồ CAD (cad.js) dùng chung bộ tính và dự án đang mở
+    self.dztba = {
+      py, pyDownload, showTab, get cat() { return CAT; }, getL: () => L, getRes: () => LRES, runLine,
+      setProject(d) { L = { raw: d.raw, files: d.files }; LRES = null; csvTab = "profile.csv"; saveState(); renderLineForm(); },
+    };
+    dispatchEvent(new Event("dztba-ready"));
   } catch (e) {
     setBoot("Không tải được bộ tính");
     showErr("lineErr", "Không tải được bộ tính Python: " + pyErr(e) + "\nKiểm tra kết nối mạng rồi tải lại trang.");

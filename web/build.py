@@ -2,7 +2,7 @@
 
     python web/build.py [--out THU_MUC]
 
-Kết quả: index.html (kèm hướng dẫn sử dụng chuyển từ HUONG_DAN_SU_DUNG.md), app.js và ddk.zip (mô-đun ddk + webapp.py
+Kết quả: index.html (kèm hướng dẫn sử dụng chuyển từ HUONG_DAN_SU_DUNG.md), app.js, cad.js và ddk.zip (mô-đun ddk + webapp.py, webcad.py
 + dự án ví dụ giả lập). Pyodide 0.27.7 và numpy tải từ cdn.jsdelivr.net/pyodide. Excel, Word trên web ghi bằng
 ``ddk/report/ooxml.py`` (thư viện chuẩn). Thử trên máy: ``python -m http.server -d docs 8000``.
 """
@@ -117,13 +117,15 @@ def main() -> None:
     guide = md_to_html((ROOT / "HUONG_DAN_SU_DUNG.md").read_text(encoding="utf-8"))
     page = (WEB / "index.html").read_text(encoding="utf-8").replace("<!--HUONG_DAN-->", guide)
     (out / "index.html").write_text(page, encoding="utf-8")
-    shutil.copy(WEB / "app.js", out / "app.js")
+    for js in ("app.js", "cad.js"):
+        shutil.copy(WEB / js, out / js)
     (out / ".nojekyll").write_text("")
     with zipfile.ZipFile(out / "ddk.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted((ROOT / "ddk").rglob("*")):
             if f.is_file() and "__pycache__" not in f.parts:
                 z.write(f, f.relative_to(ROOT).as_posix())
-        z.write(WEB / "webapp.py", "webapp.py")
+        for py in ("webapp.py", "webcad.py"):
+            z.write(WEB / py, py)
         for ex in EXAMPLES:
             for f in sorted((ROOT / "examples" / ex).glob("*")):
                 if f.is_file():

@@ -13,6 +13,9 @@ không cần cài đặt, không cần máy chủ, và số liệu bạn nhập 
   khoảng cách pha, góc bảo vệ), dây chống sét, chống rung, nối đất cột, khối lượng.
 - **Trạm biến áp 110 kV, 220 kV**: dòng điện, ngắn mạch, tự dùng, ắc quy, chống sét van, cáp lộ tổng, thanh cái ống hoặc dây mềm,
   lưới nối đất theo IEEE Std 80-2000, vùng bảo vệ của kim thu sét, bể dầu sự cố.
+- **Thiết kế từ bình đồ CAD**: mở bình đồ địa hình dạng DXF, chọn tim tuyến trên bình đồ, lấy trắc dọc từ đường đồng mức và
+  điểm cao độ, nhận vật giao chéo theo lớp, rải cột và tạo bộ bản vẽ DXF (bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng
+  căng dây) kèm Excel và thuyết minh Word.
 - **Tính nhanh**: chọn tiết diện dây, cơ lý một khoảng cột kèm bảng căng dây, số bát cách điện, nối đất cột.
 - Căn cứ chính: QCVN 26:2025/BCT (Thông tư 51/2025/TT-BCT, hiệu lực 01/6/2026); sơ đồ cột trong *Quy định công tác thiết kế dự án
   lưới điện 110 kV÷500 kV, Tập 4.2* (EVN); TCVN 2737; IEEE Std 80-2000.
@@ -23,7 +26,7 @@ không cần cài đặt, không cần máy chủ, và số liệu bạn nhập 
    hình nhỏ.
 2. Lần đầu mở, trang tải bộ tính Python khoảng 12 MB (ô góc trên bên phải ghi “Đang tải bộ tính Python…”). Khi ô đó ghi
    **“Sẵn sàng”** thì bắt đầu dùng. Các lần sau trình duyệt dùng lại bản đã tải nên nhanh hơn.
-3. Trang có bốn thẻ: **Đường dây**, **Tính nhanh**, **Trạm biến áp**, **Hướng dẫn**.
+3. Trang có năm thẻ: **Đường dây**, **Bình đồ CAD**, **Tính nhanh**, **Trạm biến áp**, **Hướng dẫn**.
 4. Số liệu bạn nhập được lưu trong trình duyệt của máy đang dùng (localStorage). Mở lại trang thì thấy số liệu cũ. Máy khác hoặc
    trình duyệt khác không thấy. Muốn mang dự án sang máy khác, bấm **Dự án .zip** để tải về rồi mở lại bằng nút
    **Mở .dzt hoặc .zip**.
@@ -192,7 +195,8 @@ D110-1-22.6,110,1,do,thep,treo,0,2,350,450,22.6,-2.6:14.8;2.6:14.8;-2.0:18.8,0.0
 |---|---|
 | Excel tính toán | `tinh_toan.xlsx`: tổng hợp, kiểm tra (tô đỏ dòng không đạt), chọn dây, cơ lý, bảng căng dây từng khoảng néo, cột, khoảng cột, giao chéo, khối lượng, giả định |
 | Thuyết minh Word | `thuyet_minh.docx`: căn cứ, số liệu đầu vào, chọn dây, cách điện, cơ lý, rải cột, khoảng cách, nối đất, khối lượng, tổng hợp kiểm tra, giả định |
-| Trắc dọc DXF (.zip) | `trac_doc.dxf` nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ không dấu |
+| Trắc dọc DXF (.zip) | `trac_doc.dxf` nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ tiếng Việt có dấu, kiểu chữ VN (Arial) |
+| Bộ bản vẽ DXF (.zip) | Bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây (5 file DXF) cùng Excel và thuyết minh Word; xem mục 4.5 |
 | Báo cáo .md, Kết quả .json | Thuyết minh dạng Markdown; toàn bộ kết quả dạng JSON để xử lý tiếp |
 | File _ddk.dzt (.zip) | Chỉ có khi dự án mở từ .dzt; mở bằng `DZTMO` trong AutoCAD DZTBA110 |
 | Dự án .zip | `project.toml` + CSV, mở lại trên trang hoặc chạy trên máy |
@@ -215,7 +219,99 @@ ddk danh-muc
 
 Kết quả trên máy và trên web giống nhau vì dùng chung mô-đun ddk.
 
-## 4. Tính nhanh
+## 4. Thiết kế từ bình đồ CAD
+
+Thẻ **Bình đồ CAD** làm thay phần nhập tay tuyến và trắc dọc: mở bình đồ địa hình, chọn tim tuyến, trang tự lấy trắc dọc, vật giao
+chéo, rải cột và tạo bộ bản vẽ. File bình đồ chỉ đọc trong trình duyệt, không gửi đi đâu.
+
+### 4.1 Chuẩn bị file bình đồ
+
+- Trang đọc file **DXF** (dạng chữ, ASCII). File **DWG** không đọc được trong trình duyệt: mở bằng AutoCAD, gõ `SAVEAS`, chọn
+  kiểu *AutoCAD 2010 DXF* hoặc mới hơn (DXF nhị phân không đọc được), rồi mở file .dxf đó.
+- **Đường đồng mức** phải có cao độ: polyline 3D, hoặc LWPOLYLINE, LINE có Elevation (cao độ Z) bằng cao độ đường đồng mức. Đường
+  đồng mức vẽ phẳng ở cao độ 0 và chỉ ghi số bằng chữ thì trang không biết cao độ.
+- **Điểm cao độ** (điểm mia, cao độ đo) nhận được ở ba dạng: chữ số (TEXT, MTEXT như “125.36”), POINT có Z, block (INSERT) có Z
+  khác 0 hoặc có thuộc tính là số. Polyline 3D đặt trong lớp điểm cao độ (ví dụ tuyến đo) cũng được lấy theo từng đỉnh.
+- Vật giao chéo (đường ô tô, đường sắt, sông suối, đường dây, nhà) nên nằm ở lớp riêng để gán mã cho cả lớp.
+- Tim tuyến dự kiến có thể vẽ sẵn bằng một polyline (lớp tuỳ ý) hoặc vẽ trực tiếp trên trang.
+- **Đơn vị bản vẽ**: trang đọc biến `$INSUNITS` của file (mét, mm, cm…). Nếu file không ghi, chọn ở ô **Đơn vị bản vẽ** cạnh nút mở
+  file. Toạ độ VN-2000 theo mét dùng được trực tiếp. Bình đồ vẽ theo tỷ lệ in (ví dụ 1 đơn vị = 1 mm giấy của bản 1:2000) cần đổi
+  ra mét trong CAD trước, hoặc chọn đơn vị sao cho chiều dài tuyến trên trang đúng với thực tế.
+- File vài chục MB vẫn mở được nhưng chậm; nên xoá bớt lớp không cần (chữ, ký hiệu, khung tên) trước khi lưu DXF.
+
+### 4.2 Mở file và gán lớp
+
+1. Bấm **Mở bình đồ .dxf**, chọn file. Bình đồ hiện ở khung bên phải; dòng chữ trên cùng cho biết số đường, số điểm cao độ, số lớp và
+   đơn vị bản vẽ.
+2. Ở mục **1. Lớp bản vẽ**, mỗi lớp có ô đánh dấu để ẩn, hiện trên bình đồ và ô **Dùng làm**:
+   - *Đường đồng mức (có cao độ)*: trang tự chọn cho lớp có từ 3 polyline có cao độ trở lên.
+   - *Điểm cao độ*: trang tự chọn cho lớp có từ 5 số cao độ, POINT hoặc block có cao độ trở lên.
+   - *Giao chéo: …*: chọn loại vật (đường ô tô, cao tốc, đường sắt, sông có hoặc không có tàu, đường dây, dây thông tin, nhà, cây,
+     đê). Mỗi chỗ tuyến cắt đường của lớp đó là một giao chéo; hai mép đường gần nhau (dưới 40 m) gộp thành một, chiều rộng lấy bằng
+     khoảng cách hai mép.
+   - Lớp nào gán sai thì đổi lại ô Dùng làm. Kiểm tra kỹ các lớp trang tự chọn, nhất là khi bình đồ có lớp chữ số khác (số hiệu cọc,
+     số nhà) dễ bị hiểu là cao độ.
+3. Khung bình đồ: kéo chuột để di chuyển, cuộn chuột để phóng to, thu nhỏ; nút **Vừa khung**, **+**, **−**.
+
+### 4.3 Chọn tuyến
+
+- **Chọn polyline tuyến**: bấm nút, đưa chuột tới polyline tim tuyến (đường được tô xanh), bấm chọn. Trang lấy các đỉnh của polyline
+  làm điểm đầu, điểm góc, điểm cuối. Lớp đồng mức không chọn được để tránh chọn nhầm.
+- **Vẽ tuyến**: bấm nút, bấm lần lượt điểm đầu, các điểm góc, điểm cuối trên bình đồ; phím Backspace xoá điểm vừa thêm; bấm nút
+  Vẽ tuyến lần nữa để kết thúc.
+- **Đảo chiều** nếu điểm đầu (tam giác đỏ) nằm sai phía. **Xoá tuyến** để làm lại.
+- Polyline vẽ tay thường có nhiều đỉnh gần thẳng hàng hoặc sát nhau. Hai ô bên dưới bỏ các đỉnh có góc lái nhỏ hơn giá trị nhập (mặc
+  định 1°) và các đỉnh cách đỉnh trước dưới giá trị nhập (mặc định 30 m), để không sinh cột néo thừa. Đặt 0 để giữ mọi đỉnh.
+
+### 4.4 Lấy trắc dọc
+
+1. Nhập **Lấy điểm cao độ cách tuyến tối đa** (mặc định 20 m): điểm cao độ xa tuyến hơn bị bỏ qua. Đường đồng mức luôn lấy tại giao
+   điểm với tim tuyến.
+2. Chọn **Khu vực trắc dọc** mặc định (ví dụ `dat_co_gioi`, `kho_di_lai`). Muốn chia khu vực theo đoạn thì sửa cột `area` trong bảng
+   trắc dọc ở thẻ Đường dây sau khi tính.
+3. Bấm **Lấy trắc dọc**. Trang báo chiều dài tuyến, số điểm góc, số điểm trắc dọc theo từng nguồn, vẽ trắc dọc thu nhỏ (vạch vàng là
+   giao chéo) và bảng giao chéo.
+4. Đọc các dòng cảnh báo màu đỏ:
+   - *Đoạn đầu hoặc cuối tuyến không có số liệu cao độ*: cao độ lấy bằng điểm gần nhất; nên kéo dài đồng mức hoặc bổ sung điểm.
+   - *Khoảng trống cao độ lớn nhất … m*: giữa hai điểm có số liệu trắc dọc nối thẳng; khoảng trống trên 150 m nên bổ sung điểm cao
+     độ, nhất là qua đồi, khe.
+5. Chiều cao vật giao chéo lấy theo mặc định (đường sắt 4,5 m, đường dây 12 m, dây thông tin 7 m, nhà 6 m, cây 5 m, đường ô tô và
+   mặt nước 0 m). Cần sửa thì sửa ở bảng Giao chéo của thẻ Đường dây rồi tính lại.
+
+### 4.5 Rải cột và tạo bản vẽ
+
+1. Ở mục **4. Rải cột và bản vẽ**, chọn **Cấp điện áp**, **Số mạch**, **Dây dẫn** và đặt **Tên công trình**. Phụ tải, dây chống sét,
+   cách điện, khí hậu lấy từ dự án đang mở ở thẻ Đường dây; nếu chọn cấp điện áp khác dự án đó, các thông số này lấy theo dự án mẫu
+   cùng cấp. Kiểm tra lại các thông số ở thẻ Đường dây trước khi dùng kết quả.
+2. Bấm **Rải cột và tạo bản vẽ**. Trang tạo dự án mới (tuyến, trắc dọc, giao chéo từ bình đồ), chọn dây, tính cơ lý, rải cột, kiểm
+   tra như thẻ Đường dây. Kết luận hiện ngay; cột hiện trên bình đồ (tròn là cột đỡ, vuông là cột néo, đỏ là cột có hạng mục không
+   đạt).
+3. Bấm nút để tải:
+
+| Nút | Nội dung |
+|---|---|
+| Bộ bản vẽ và thuyết minh (.zip) | Năm bản vẽ DXF dưới đây cùng `tinh_toan.xlsx` và `thuyet_minh.docx` |
+| Bình đồ tuyến | `binh_do_tuyen.dxf`: tim tuyến, cột (tên, loại), góc lái dạng độ phút, vạch lý trình 100 m và mốc Km, chiều dài khoảng cột. Toạ độ và đơn vị giữ như bình đồ gốc: chèn bằng `INSERT` hoặc `XREF` tại 0,0 tỷ lệ 1 là chồng khớp |
+| Trắc dọc | `trac_doc.dxf`: mặt đất, đường khoảng cách an toàn yêu cầu, dây thấp nhất ở độ võng lớn nhất, cột, giao chéo, bảng số liệu |
+| Sơ đồ cột | `so_do_cot.dxf`: sơ đồ từng loại cột dùng trên tuyến (thân, xà, chuỗi cách điện, điểm treo dây chống sét, kích thước chiều cao), ghi nguồn số liệu: Tập 4.2, file .dzt hay giả định |
+| Bảng kê cột | `bang_ke_cot.dxf`: tên, loại, lý trình, khoảng cột, cao độ, góc lái, nối đất của từng cột |
+| Bảng căng dây | `bang_cang_day.dxf`: ứng suất, độ võng theo nhiệt độ cho từng khoảng néo |
+
+Sau đó bấm **Xem chi tiết ở thẻ Đường dây** để xem đủ kết quả, sửa số liệu (ví dụ chia khu vực trắc dọc, sửa chiều cao giao chéo,
+đánh dấu điểm không đặt được cột bằng cột `no_tower` của trắc dọc) rồi bấm **Tính toán** lại. Nút **Bộ bản vẽ DXF (.zip)** ở thẻ
+Đường dây tạo lại bộ bản vẽ theo số liệu đã sửa.
+
+Các file DXF ghi theo định dạng R12 (mở được bằng mọi bản AutoCAD, ZWCAD, GstarCAD, BricsCAD, LibreCAD), chữ tiếng Việt có dấu,
+kiểu chữ VN dùng font Arial. Mỗi loại nét nằm ở lớp riêng (ví dụ bình đồ: TUYEN, COT_DO, COT_NEO, TEN_COT, GOC_LAI, LY_TRINH, KHOANG_COT; sơ đồ cột: COT, XA, CACH_DIEN, DCS, KICH_THUOC) để đổi màu, nét theo mẫu của đơn vị.
+
+### 4.6 Giới hạn
+
+- Chưa đọc DWG, DXF nhị phân, khối 3D (mesh, TIN). Mặt địa hình dạng lưới tam giác cần xuất ra đường đồng mức hoặc điểm cao độ trước.
+- Trắc dọc lấy theo tim tuyến; chưa lấy trắc ngang, chưa tính cao độ lệch pha ở sườn dốc.
+- Bộ bản vẽ chưa có bản vẽ móng, tiếp địa chi tiết, khung tên theo mẫu; chưa xuất PDF.
+- Bình đồ tuyến là bản vẽ riêng để chồng lên bình đồ gốc, không sửa file gốc.
+
+## 5. Tính nhanh
 
 | Phép tính | Nhập | Kết quả |
 |---|---|---|
@@ -224,7 +320,7 @@ Kết quả trên máy và trên web giống nhau vì dùng chung mô-đun ddk.
 | Số bát cách điện | U, loại bát, mức ô nhiễm, độ cao | Số bát đỡ / néo, chiều dài chuỗi, khoảng cách cách điện tại cột |
 | Nối đất cột | ρ, U, chiều cao cột, có dây chống sét, khu dân cư | Điện trở yêu cầu (Bảng 1.18), phương án tia, R tính |
 
-## 5. Trạm biến áp
+## 6. Trạm biến áp
 
 1. Mở thẻ **Trạm biến áp**, bấm **Nạp số liệu trạm mẫu** (trạm 110/22 kV 63 MVA mẫu của phần mềm DZTBA110).
 2. Sửa số liệu ở các mục: máy biến áp, thiết bị và ngắn mạch, chống sét van, cáp lộ tổng, thanh cái, tự dùng và ắc quy, nối đất, mặt bằng
@@ -246,7 +342,7 @@ Kết quả gồm:
 Đã lược so với phần mềm AutoCAD DZTBA110: chưa kiểm tra khoảng cách theo bố trí ngăn lộ, chưa đếm thiết bị theo ngăn, chưa kiểm tra tỷ số
 CT từng ngăn, chưa vẽ mặt bằng, chưa tính chiếu sáng, biến dòng, biến điện áp.
 
-## 6. Đường dây 500 kV
+## 7. Đường dây 500 kV
 
 - Thư viện có cột 2 mạch theo sơ đồ cột Tập 4.2 mục I.1: cột đỡ **Đ52-63, Đ52-67**, cột néo 1 thân **N521-58A/B, N521-62A/B**, cột néo
   2 thân **N522-51, 57, 60 (C/D/E)**. Trong bảng mã viết `D52-…` (không dấu).
@@ -255,13 +351,13 @@ CT từng ngăn, chưa vẽ mặt bằng, chưa tính chiếu sáng, biến dòn
   như N521 (giả định). Nên nhập bảng loại cột thật của dự án.
 - Bát mặc định U160BS, dây chống sét mặc định OPGW-120 (thông số giả định), khoảng cột thiết kế mặc định 450 m.
 
-## 7. Thư viện block CAD
+## 8. Thư viện block CAD
 
 `blocks/ThuVienBlock.dwg` (trong kho mã) có sẵn 24 loại cột 110 kV và 4 loại móng trụ theo Tập 4.2, vẽ theo mét. Dùng với phần mềm
 AutoCAD DZTBA110 (lệnh `DZTGANKHOI` gán block cho loại cột, loại móng; `DZTVETUDONG` đặt cột, móng và treo dây), hoặc chèn bằng
 `INSERT` trong AutoCAD. Block cột vẽ mặt chính, không kèm móng; block móng vẽ mặt đứng cả móng.
 
-## 8. Giả định và giới hạn
+## 9. Giả định và giới hạn
 
 - Giả định cần đối chiếu: E, α của dây ACSR; thông số dây chống sét, OPGW, bát cách điện; W0 theo vùng gió và hệ số k(ze) theo
   TCVN 2737:1995; tên cột, tầm xà, khoảng cột cho phép, góc của cột (trừ chiều cao cột 110/220/500 kV lấy từ Tập 4.2); dự phòng khoảng
@@ -270,8 +366,9 @@ AutoCAD DZTBA110 (lệnh `DZTGANKHOI` gán block cho loại cột, loại móng;
 - Khoảng cách giao chéo ĐDK lấy trị số nhỏ nhất của Bảng 2.38, chưa nội suy theo khoảng cách đến cột.
 - Góc lệch chuỗi sứ chỉ báo giá trị, chưa so với khoảng trống cửa sổ cột.
 - Rải cột tối ưu cục bộ (tham lam có quay lui), chưa tối ưu toàn tuyến.
+- Trắc dọc lấy từ bình đồ CAD phụ thuộc mật độ đồng mức và điểm cao độ; xem giới hạn ở mục 4.6.
 
-## 9. Câu hỏi thường gặp
+## 10. Câu hỏi thường gặp
 
 **Trang đứng ở “Đang tải bộ tính Python…”?** Trang cần tải Pyodide từ cdn.jsdelivr.net. Kiểm tra mạng, tường lửa công ty, rồi tải lại trang.
 

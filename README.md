@@ -10,6 +10,7 @@ Pyodide; số liệu nhập không gửi đi đâu.
 | Thẻ | Nội dung |
 |---|---|
 | Đường dây | Nhập số liệu hoặc mở file `.dzt` (DZTBA110), `.zip` dự án; chọn dây ACSR, cách điện, cơ lý và bảng căng dây, **rải cột tự động** trên trắc dọc, kiểm tra khoảng cách an toàn, giao chéo, cột, dây chống sét, nối đất, khối lượng theo QCVN 26:2025/BCT; trắc dọc có dây võng; tải Excel, Word, DXF, `_ddk.dzt` |
+| Bình đồ CAD | Mở bình đồ địa hình `.dxf`, chọn tim tuyến (chọn polyline hoặc vẽ), lấy trắc dọc từ đường đồng mức và điểm cao độ, nhận giao chéo theo lớp, rải cột và tạo **bộ bản vẽ DXF**: bình đồ tuyến (chồng khớp bình đồ gốc), trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây, kèm Excel và thuyết minh Word |
 | Tính nhanh | Chọn tiết diện dây, cơ lý một khoảng cột và bảng căng dây, số bát cách điện, nối đất cột |
 | Trạm biến áp | Trạm 110/220 kV: dòng điện, ngắn mạch, tự dùng, ắc quy, chống sét van, cáp lộ tổng, thanh cái, nối đất IEEE 80, vùng bảo vệ kim thu sét, bể dầu |
 
@@ -18,8 +19,8 @@ Pyodide; số liệu nhập không gửi đi đâu.
 | Thư mục | Nội dung |
 |---|---|
 | `docs/` | Trang web đã đóng gói (GitHub Pages phục vụ thư mục này) |
-| `web/` | Mã nguồn trang: `index.html`, `app.js`, `webapp.py` (lớp nối JSON với ddk), `build.py` (đóng gói vào `docs/`) |
-| `ddk/` | Mô-đun Python tính toán, thư viện số liệu `ddk/data/*.csv` (sửa được bằng Excel), mẫu dự án `ddk/templates/` |
+| `web/` | Mã nguồn trang: `index.html`, `app.js`, `cad.js` (thẻ Bình đồ CAD), `webapp.py`, `webcad.py` (lớp nối JSON với ddk), `build.py` (đóng gói vào `docs/`) |
+| `ddk/` | Mô-đun Python tính toán (`ddk/cad.py` đọc DXF, lấy trắc dọc; `ddk/report/ban_ve.py` vẽ bộ bản vẽ), thư viện số liệu `ddk/data/*.csv` (sửa được bằng Excel), mẫu dự án `ddk/templates/` |
 | `examples/` | 5 dự án ví dụ **giả lập** 22, 35, 110, 220, 500 kV (không phải số liệu khảo sát) |
 | `blocks/ThuVienBlock.dwg` | Thư viện block CAD: 24 loại cột 110 kV và 4 loại móng trụ (Tập 4.2), vẽ theo mét, dùng với AutoCAD DZTBA110 |
 | `tools/make_examples.py` | Sinh số liệu tuyến giả lập cho ví dụ |

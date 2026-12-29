@@ -86,6 +86,10 @@ tr.bad td{background:var(--badbg)}
 .kv div:nth-child(2n){text-align:end;font-variant-numeric:tabular-nums}
 #busy{position:fixed;inset-inline:0;bottom:0;background:#111;color:#fff;padding:12px 16px;font-size:15px;z-index:9;display:none}
 #busy.on{display:block}
+#cadCanvas{width:100%;height:min(72vh,720px);display:block;border:1px solid var(--line);background:var(--bg);touch-action:none;cursor:crosshair}
+.box{border:1px solid var(--line);margin:0 0 12px}.box>summary{padding:10px 12px;font-weight:600;cursor:pointer;min-height:24px}.box>div{padding:0 12px 12px}
+@media(min-width:961px){.cadlay{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+.tbl.rows td{vertical-align:top}.tbl.rows select{min-width:150px}
 .rows input{min-height:38px;padding:4px 6px;font-size:15px}
 .rows td{padding:3px 4px}
 .rows td:last-child{width:44px}
@@ -104,6 +108,7 @@ tr.bad td{background:var(--badbg)}
     <div class="brand">TK-DZ web</div>
     <nav role="tablist">
       <button role="tab" data-tab="line" aria-selected="true">Đường dây</button>
+      <button role="tab" data-tab="cad" aria-selected="false">Bình đồ CAD</button>
       <button role="tab" data-tab="quick" aria-selected="false">Tính nhanh</button>
       <button role="tab" data-tab="tram" aria-selected="false">Trạm biến áp</button>
       <button role="tab" data-tab="help" aria-selected="false">Hướng dẫn</button>
@@ -134,6 +139,29 @@ tr.bad td{background:var(--badbg)}
       </div>
       <div id="lineErr"></div>
       <div id="lineOut"><div class="empty">Kết quả, trắc dọc và các file tải về hiện ở đây sau khi tính.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-cad" hidden>
+  <div class="hero">
+    <div>
+      <h1>Thiết kế từ bình đồ CAD</h1>
+      <p class="lead">Mở bình đồ địa hình dạng DXF, chọn tim tuyến, lấy trắc dọc từ đường đồng mức và điểm cao độ, rồi rải cột và tạo bộ bản vẽ: bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây. File chỉ đọc trong trình duyệt, không gửi đi đâu.</p>
+    </div>
+    <div class="tools" style="margin:0">
+      <label class="btn small" style="color:var(--ink);font-size:14px">Mở bình đồ .dxf<input id="cadFile" type="file" accept=".dxf,.dwg" hidden></label>
+      <label for="cadUnit" class="note" style="margin:0">Đơn vị bản vẽ</label>
+      <select id="cadUnit" style="width:auto"><option value="1">mét</option><option value="0.001">mm</option><option value="0.01">cm</option></select>
+    </div>
+  </div>
+  <p class="note" id="cadInfo">File DWG cần lưu lại thành DXF trong AutoCAD (lệnh SAVEAS) trước khi mở.</p>
+  <div id="cadErr"></div>
+  <div class="layout cadlay" style="margin-top:12px">
+    <div id="cadSide"></div>
+    <div>
+      <div class="tools" style="margin-top:0"><button class="small" id="cadFit">Vừa khung</button><button class="small" id="cadZin" aria-label="Phóng to">+</button><button class="small" id="cadZout" aria-label="Thu nhỏ">−</button><span class="note">Kéo để di chuyển, cuộn chuột để phóng to.</span></div>
+      <canvas id="cadCanvas" aria-label="Bình đồ"></canvas>
     </div>
   </div>
 </section>
@@ -179,5 +207,6 @@ tr.bad td{background:var(--badbg)}
 <div id="busy" role="status"></div>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script src="app.js"></script>
+<script src="cad.js"></script>
 </body>
 </html>
