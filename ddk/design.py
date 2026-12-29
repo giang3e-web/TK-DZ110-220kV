@@ -297,7 +297,9 @@ def _in_zones(s: float, zones) -> bool:
 
 # ----------------------------------------------------------------- quy trình chính
 def run(cfg: DesignConfig, route_points: list[RT.RoutePoint] | None = None, profile: RT.Profile | None = None,
-        crossings: list[RT.Crossing] | None = None) -> DesignResult:
+        crossings: list[RT.Crossing] | None = None, fixed_towers: list[dict] | None = None) -> DesignResult:
+    """Thiết kế đường dây. ``fixed_towers`` (danh sách {ten, ly_trinh, loai}) = không rải cột, chỉ kiểm tra
+    các vị trí cột cho sẵn, ví dụ lấy từ bản vẽ AutoCAD qua cầu nối DZTWEB."""
     _defaults(cfg)
     crossings = crossings or []
     assumptions = [
@@ -345,6 +347,8 @@ def run(cfg: DesignConfig, route_points: list[RT.RoutePoint] | None = None, prof
 
     if profile is None:
         _single_span_checks(res, kit)
+    elif fixed_towers:
+        _fixed_design(res, kit, mech_for, h_att, fixed_towers)
     else:
         _route_design(res, kit, mech_for, h_att)
 
@@ -443,6 +447,64 @@ def _route_design(res: DesignResult, kit: TowerKit, mech_for, h_att: float) -> N
             t.name = f"{k}"
     res.towers = towers
     _tower_checks(res, kit)
+
+
+def _fixed_design(res: DesignResult, kit: TowerKit, mech_for, h_att: float, rows: list[dict]) -> None:
+    """Kiểm tra tuyến cột cho sẵn: giữ nguyên lý trình và loại cột, không nâng cột, không rải lại."""
+    cfg = res.cfg
+    prof = res.profile
+    full = {t.code: t for t in T.tower_catalog(cfg.towers_dir) if abs(t.kv - cfg.kv) < 0.5 and t.circuits == cfg.circuits}
+    pts = res.route_points or []
+    rows = sorted(rows, key=lambda r: float(r["ly_trinh"]))
+    if len(rows) < 2:
+        raise ValueError("Cần ít nhất 2 cột để kiểm tra tuyến.")
+    s_max = max(prof.length, pts[-1].station if pts else 0.0)
+    towers: list[TowerPos] = []
+    seen: dict[str, int] = {}
+    for i, r in enumerate(rows):
+        s = float(r["ly_trinh"])
+        if s < -0.5 or s > s_max + 0.5:
+            raise ValueError(f"Cột {r.get('ten') or i + 1}: lý trình {s:.1f} m nằm ngoài trắc dọc (0 đến {s_max:.1f} m).")
+        s = min(max(s, 0.0), s_max)
+        rp = min(pts, key=lambda p: abs(p.station - s)) if pts else None
+        if rp is not None and abs(rp.station - s) > 2.0:
+            rp = None
+        terminal = i in (0, len(rows) - 1)
+        angle = rp.angle_deg if rp else 0.0
+        code = str(r.get("loai") or "").strip()
+        tt = full.get(code)
+        warn = None
+        if tt is None:
+            tt = kit.tension_for(angle, terminal) if (terminal or code.upper().startswith("N") or rp) else kit.susp[0]
+            warn = f"Loại cột \"{code or '(trống)'}\" không có trong danh mục {cfg.kv:g} kV {cfg.circuits} mạch, tạm tính theo {tt.code}"
+        name = str(r.get("ten") or "").strip() or (rp.name if rp else f"{i + 1}")
+        if name in seen:  # cột chép thêm trong CAD mang tên trùng
+            seen[name] += 1
+            name = f"{name}.{seen[name]}"
+        else:
+            seen[name] = 0
+        tp = TowerPos(name, s, prof.ground(s), tt, angle, rp.side if rp else "", rp.name if rp else None)
+        if warn:
+            tp.warnings.append(warn)
+        if rp and abs(angle) > 1e-6 and tt.is_suspension:
+            tp.warnings.append(f"Cột đỡ đặt tại điểm góc {rp.name} (góc lái {angle:.2f}°)")
+        if not rp and pts and any(abs(p.station - s) <= 30 and p.angle_deg > 1e-6 for p in pts[1:-1]):
+            tp.warnings.append("Cột ở gần điểm góc nhưng không trùng điểm góc (lệch quá 2 m)")
+        towers.append(tp)
+    for k in (0, len(towers) - 1):
+        if towers[k].ttype.is_suspension:
+            towers[k].warnings.append("Không tìm được cột néo ở đầu/cuối tuyến: cột đầu và cuối phải là cột néo")
+    for p in pts[1:-1]:
+        if p.angle_deg > 1e-6 and not any(abs(t.station - p.station) <= 2.0 for t in towers):
+            res.warnings.append(f"Điểm góc {p.name} (lý trình {p.station:.1f} m, góc {p.angle_deg:.2f}°) không có cột")
+    if not any(t.is_tension for t in towers[1:]) or not towers[0].is_tension:
+        raise ValueError("Tuyến cần cột néo ở đầu và cuối để chia khoảng néo.")
+    sections = _build_sections(towers, kit, mech_for, h_att, cfg)
+    _span_checks(res, towers, sections, kit)
+    res.sections = sections
+    res.towers = towers
+    _tower_checks(res, kit)
+    res.assumptions.append("Vị trí và loại cột lấy nguyên từ danh sách cho sẵn (bản vẽ AutoCAD), không rải lại, không nâng cột.")
 
 
 def _build_sections(towers, kit, mech_for, h_att, cfg) -> list[Section]:
@@ -584,8 +646,9 @@ def _tower_checks(res: DesignResult, kit: TowerKit) -> None:
             tp.checks.append({"hang_muc": f"{name}: góc bảo vệ dây chống sét", "gia_tri": round(ang, 1),
                               "gioi_han": lim, "don_vi": "°", "ok": ang <= lim + 1e-6, "can_cu": "QCVN 26:2025 2.3.3.13.1"})
         for w in tp.warnings:
-            if w.startswith("Không tìm được"):
-                tp.checks.append({"hang_muc": f"{name}: rải cột", "gia_tri": w, "gioi_han": "", "don_vi": "",
+            if w.startswith("Không tìm được") or w.startswith("Loại cột") or w.startswith("Cột đỡ đặt tại điểm góc"):
+                muc = "loại cột" if w.startswith("Loại cột") else "vị trí cột" if w.startswith("Cột đỡ") else "rải cột"
+                tp.checks.append({"hang_muc": f"{name}: {muc}", "gia_tri": w, "gioi_han": "", "don_vi": "",
                                   "ok": False, "can_cu": ""})
     for sp in res.spans:
         sp["tu_cot"] = towers[sp["tu_cot"]].name

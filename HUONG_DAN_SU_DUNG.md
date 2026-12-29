@@ -198,7 +198,7 @@ D110-1-22.6,110,1,do,thep,treo,0,2,350,450,22.6,-2.6:14.8;2.6:14.8;-2.0:18.8,0.0
 | Trắc dọc DXF (.zip) | `trac_doc.dxf` nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ tiếng Việt có dấu, kiểu chữ VN (Arial) |
 | Bộ bản vẽ DXF (.zip) | Bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây (5 file DXF) cùng Excel và thuyết minh Word; xem mục 4.5 |
 | Báo cáo .md, Kết quả .json | Thuyết minh dạng Markdown; toàn bộ kết quả dạng JSON để xử lý tiếp |
-| File _ddk.dzt (.zip) | Chỉ có khi dự án mở từ .dzt; mở bằng `DZTMO` trong AutoCAD DZTBA110 |
+| File _ddk.dzt (.zip) | Chỉ có khi dự án mở từ .dzt; mở bằng `DZTMO` trong AutoCAD DZTBA110 (hoặc gửi thẳng sang AutoCAD, mục 3.10) |
 | Dự án .zip | `project.toml` + CSV, mở lại trên trang hoặc chạy trên máy |
 | Tất cả (.zip) | Gom các file trên |
 
@@ -219,6 +219,52 @@ ddk danh-muc
 
 Kết quả trên máy và trên web giống nhau vì dùng chung mô-đun ddk.
 
+### 3.10 Kết nối AutoCAD (lệnh DZTWEB)
+
+Trang web gửi trắc dọc, cột và dây sang AutoCAD đang mở trên **chính máy tính đó**, và lấy lại vị trí, loại cột bạn sửa trong bản
+vẽ để tính lại và kiểm tra. Cần AutoCAD 2023 hoặc 2024 trên Windows, mở trang bằng Chrome, Edge hoặc Firefox trên cùng máy.
+
+**Cài plugin (một lần)**
+
+1. Ở khung **Kết nối AutoCAD** (cột kết quả của thẻ Đường dây) bấm **Tải plugin AutoCAD**, giải nén `DZTWEB_AutoCAD.zip`.
+2. Đóng AutoCAD, chạy `DZTWEB\CaiDat.cmd` (chép vào `%APPDATA%\Autodesk\ApplicationPlugins`, không cần quyền quản trị).
+3. Mở lại AutoCAD. Lần đầu AutoCAD có thể hỏi có nạp `DZTBA.Web.dll` không, chọn **Luôn nạp**.
+
+Nếu đã cài DZTBA110 bản 2.5 trở lên thì lệnh DZTWEB có sẵn trong DZTBA, không cần cài thêm. Gỡ: chạy `GoCaiDat.cmd`.
+
+**Dùng**
+
+1. Trong AutoCAD mở hoặc tạo một bản vẽ, gõ `DZTWEB`. Dòng lệnh hiện **mã kết nối 6 số**.
+2. Trên trang, nhập mã vào khung **Kết nối AutoCAD**, bấm **Kết nối**. Chrome, Edge có thể hỏi quyền truy cập thiết bị trên mạng
+   cục bộ: chọn **Cho phép** (trang chỉ nói chuyện với máy của bạn qua địa chỉ 127.0.0.1).
+3. Bấm **Tính toán** như thường, rồi **Gửi sang CAD**. AutoCAD vẽ trắc dọc (ngang 1 đơn vị = 1 m, đứng phóng 10 lần, in N 1/5000,
+   Đ 1/500): mặt đất, đường khoảng cách an toàn yêu cầu (nét đứt), dây thấp nhất ở độ võng lớn nhất, giao chéo, block cột, bảng tên
+   cột, loại cột, lý trình, khoảng cột và danh sách hạng mục không đạt. Khoảng cột và cột không đạt vẽ ở lớp `DZT-WEB-KHONGDAT` màu đỏ.
+   Gửi lại thì bản vẽ cũ gửi từ web được xoá và vẽ lại đúng chỗ, phần bạn tự vẽ thêm giữ nguyên.
+4. Rà và sửa trong CAD: kéo block cột theo phương ngang (`MOVE` hoặc kéo grip) để dời cột; bấm đúp vào block, sửa thuộc tính `LOAI`
+   để đổi loại cột (đúng mã trong danh mục cột, bảng cuối thẻ Hướng dẫn); `COPY` block để thêm cột (đặt tên mới ở thuộc tính `TEN`);
+   xoá block để bỏ cột.
+5. Bấm **Lấy từ CAD và tính lại**. Trang đọc lý trình từ vị trí các block (so với đường mặt đất), **không rải lại cột** mà kiểm tra
+   đúng tuyến cột trong CAD: khoảng cách an toàn, khoảng cột gió và trọng lượng, góc lái, cơ lý từng khoảng néo. Dòng thông báo nói
+   số cột đã dời, đổi loại, thêm, bỏ. Nếu tích **Vẽ lại trong CAD sau khi tính** thì bản vẽ được vẽ lại theo kết quả mới (dây võng lại,
+   tô đỏ chỗ không đạt).
+6. Chọn block cột trong CAD thì cột đó tô vàng trên trắc dọc của trang. Bấm vào một cột trên trắc dọc của trang thì AutoCAD phóng tới và
+   chọn cột đó.
+
+Muốn quay về rải cột tự động thì bấm **Tính toán**. Đổi thông số (dây, khí hậu…) rồi bấm **Tính lại theo cột CAD** để kiểm tra lại cùng
+tuyến cột. Gõ `DZTWEBTAT` để tắt cầu nối; mỗi lần gõ `DZTWEB` sau khi tắt có mã mới.
+
+Dự án mở từ file .dzt: khi gửi sang CAD trang gửi kèm file `_ddk.dzt`. Nếu DZTBA110 đang chạy thì file được mở làm dự án hiện hành, dùng
+tiếp `DZTMATCAT`, `DZTXUATBO`… như sau lệnh `DZTMO`; nếu không thì file lưu ở `%TEMP%\DZTWEB`.
+
+Lưu ý:
+
+- Cầu nối chỉ nghe trên 127.0.0.1 (cổng 47110 đến 47119), máy khác trong mạng không vào được. Chỉ trang
+  `https://giang3e-web.github.io` và trang thử trên máy (`http://localhost`) được gửi lệnh, và phải đúng mã kết nối; nhập sai 10 lần
+  thì mã tự đổi.
+- Không dời đường mặt đất gửi từ web: lý trình cột được đo từ điểm đầu đường này. Dời cả bản vẽ (mặt đất cùng cột) thì không sao.
+- Trang mở bên trong claude.ai không kết nối được AutoCAD; mở trang GitHub Pages trong trình duyệt.
+- Nếu AutoCAD đang chạy một lệnh hoặc mở hộp thoại, trang báo AutoCAD đang bận: bấm Esc trong AutoCAD rồi thử lại.
 ## 4. Thiết kế từ bình đồ CAD
 
 Thẻ **Bình đồ CAD** làm thay phần nhập tay tuyến và trắc dọc: mở bình đồ địa hình, chọn tim tuyến, trang tự lấy trắc dọc, vật giao

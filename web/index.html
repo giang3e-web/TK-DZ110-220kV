@@ -99,6 +99,7 @@ tr.bad td{background:var(--badbg)}
 .guide h1{font-size:30px;margin:0 0 12px}.guide h2{margin-top:28px}.guide pre{background:var(--con2);padding:10px;font-size:13px}.guide blockquote{margin:12px 0;padding:8px 14px;border-inline-start:4px solid var(--y);background:var(--con2)}.guide table{margin:8px 0 14px}.guide li{margin:3px 0}
 .chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);font-size:13px;margin:2px}
 @media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}}
+#chart line.acadsel{stroke:#e0b800!important;stroke-width:6!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -137,6 +138,7 @@ tr.bad td{background:var(--badbg)}
         <button class="go" id="runLine" disabled>Tính toán</button>
         <span id="projName" class="note"></span>
       </div>
+      <div id="acadPanel"></div>
       <div id="lineErr"></div>
       <div id="lineOut"><div class="empty">Kết quả, trắc dọc và các file tải về hiện ở đây sau khi tính.</div></div>
     </div>
@@ -208,5 +210,6 @@ tr.bad td{background:var(--badbg)}
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script src="app.js"></script>
 <script src="cad.js"></script>
+<script src="acad.js"></script>
 </body>
 </html>

@@ -99,6 +99,7 @@ tr.bad td{background:var(--badbg)}
 .guide h1{font-size:30px;margin:0 0 12px}.guide h2{margin-top:28px}.guide pre{background:var(--con2);padding:10px;font-size:13px}.guide blockquote{margin:12px 0;padding:8px 14px;border-inline-start:4px solid var(--y);background:var(--con2)}.guide table{margin:8px 0 14px}.guide li{margin:3px 0}
 .chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);font-size:13px;margin:2px}
 @media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}}
+#chart line.acadsel{stroke:#e0b800!important;stroke-width:6!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -137,6 +138,7 @@ tr.bad td{background:var(--badbg)}
         <button class="go" id="runLine" disabled>Tính toán</button>
         <span id="projName" class="note"></span>
       </div>
+      <div id="acadPanel"></div>
       <div id="lineErr"></div>
       <div id="lineOut"><div class="empty">Kết quả, trắc dọc và các file tải về hiện ở đây sau khi tính.</div></div>
     </div>
@@ -287,7 +289,7 @@ D110-1-22.6,110,1,do,thep,treo,0,2,350,450,22.6,-2.6:14.8;2.6:14.8;-2.0:18.8,0.0
 <h3>3.7 Xử lý hạng mục không đạt thường gặp</h3>
 <div class="tbl" style="max-height:none"><table><thead><tr><th>Hạng mục</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>Khoảng cách an toàn khoảng cột</td><td>Giảm khoảng cột lớn nhất, thêm cột cao hơn vào bảng loại cột, kiểm tra lại mã khu vực, cao độ vật giao chéo</td></tr><tr><td>“Không tìm được vị trí đạt khoảng cách”</td><td>Đoạn trắc dọc quá trũng hoặc bị cấm đặt cột quá dài; thêm điểm góc, mở rộng vùng được đặt cột, dùng cột cao hơn</td></tr><tr><td>Khoảng cột trọng lượng (cột bị nhổ)</td><td>Cột đỡ đặt ở chỗ trũng; dời cột, thay cột néo, hoặc tăng giới hạn nếu cột thật cho phép</td></tr><tr><td>Ổn định nhiệt dây chống sét</td><td>Tăng tiết diện OPGW/dây chống sét, kiểm tra Ik1, thời gian cắt, tỉ lệ chia dòng</td></tr><tr><td>Tổn thất điện áp, dòng cho phép</td><td>Tăng tiết diện, phân pha, hoặc kiểm tra lại công suất, cosφ</td></tr><tr><td>Khoảng cách pha trên cột</td><td>Dùng cột có xà dài hơn hoặc giảm khoảng cột (độ võng nhỏ hơn)</td></tr><tr><td>Điện trở nối đất cột</td><td>Phương án tia đã thử đến 8 tia × 60 m; cần cọc sâu, hoá chất giảm điện trở hoặc thiết kế riêng</td></tr></tbody></table></div>
 <h3>3.8 Tải kết quả</h3>
-<div class="tbl" style="max-height:none"><table><thead><tr><th>Nút</th><th>File</th></tr></thead><tbody><tr><td>Excel tính toán</td><td><code>tinh_toan.xlsx</code>: tổng hợp, kiểm tra (tô đỏ dòng không đạt), chọn dây, cơ lý, bảng căng dây từng khoảng néo, cột, khoảng cột, giao chéo, khối lượng, giả định</td></tr><tr><td>Thuyết minh Word</td><td><code>thuyet_minh.docx</code>: căn cứ, số liệu đầu vào, chọn dây, cách điện, cơ lý, rải cột, khoảng cách, nối đất, khối lượng, tổng hợp kiểm tra, giả định</td></tr><tr><td>Trắc dọc DXF (.zip)</td><td><code>trac_doc.dxf</code> nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ tiếng Việt có dấu, kiểu chữ VN (Arial)</td></tr><tr><td>Bộ bản vẽ DXF (.zip)</td><td>Bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây (5 file DXF) cùng Excel và thuyết minh Word; xem mục 4.5</td></tr><tr><td>Báo cáo .md, Kết quả .json</td><td>Thuyết minh dạng Markdown; toàn bộ kết quả dạng JSON để xử lý tiếp</td></tr><tr><td>File _ddk.dzt (.zip)</td><td>Chỉ có khi dự án mở từ .dzt; mở bằng <code>DZTMO</code> trong AutoCAD DZTBA110</td></tr><tr><td>Dự án .zip</td><td><code>project.toml</code> + CSV, mở lại trên trang hoặc chạy trên máy</td></tr><tr><td>Tất cả (.zip)</td><td>Gom các file trên</td></tr></tbody></table></div>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Nút</th><th>File</th></tr></thead><tbody><tr><td>Excel tính toán</td><td><code>tinh_toan.xlsx</code>: tổng hợp, kiểm tra (tô đỏ dòng không đạt), chọn dây, cơ lý, bảng căng dây từng khoảng néo, cột, khoảng cột, giao chéo, khối lượng, giả định</td></tr><tr><td>Thuyết minh Word</td><td><code>thuyet_minh.docx</code>: căn cứ, số liệu đầu vào, chọn dây, cách điện, cơ lý, rải cột, khoảng cách, nối đất, khối lượng, tổng hợp kiểm tra, giả định</td></tr><tr><td>Trắc dọc DXF (.zip)</td><td><code>trac_doc.dxf</code> nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ tiếng Việt có dấu, kiểu chữ VN (Arial)</td></tr><tr><td>Bộ bản vẽ DXF (.zip)</td><td>Bình đồ tuyến, trắc dọc, sơ đồ cột, bảng kê cột, bảng căng dây (5 file DXF) cùng Excel và thuyết minh Word; xem mục 4.5</td></tr><tr><td>Báo cáo .md, Kết quả .json</td><td>Thuyết minh dạng Markdown; toàn bộ kết quả dạng JSON để xử lý tiếp</td></tr><tr><td>File _ddk.dzt (.zip)</td><td>Chỉ có khi dự án mở từ .dzt; mở bằng <code>DZTMO</code> trong AutoCAD DZTBA110 (hoặc gửi thẳng sang AutoCAD, mục 3.10)</td></tr><tr><td>Dự án .zip</td><td><code>project.toml</code> + CSV, mở lại trên trang hoặc chạy trên máy</td></tr><tr><td>Tất cả (.zip)</td><td>Gom các file trên</td></tr></tbody></table></div>
 <h3>3.9 Chạy trên máy tính (không cần trình duyệt)</h3>
 <pre><code>pip install -e &quot;.[bao-cao]&quot;
 ddk thiet-ke examples/110kV_1mach/project.toml
@@ -300,6 +302,33 @@ ddk noi-dat --rho 300 --kv 500 --chieu-cao-cot 63
 ddk tram                                  # trạm mẫu 110 kV; ddk tram --mau tram.json để lấy file số liệu
 ddk danh-muc</code></pre>
 <p>Kết quả trên máy và trên web giống nhau vì dùng chung mô-đun ddk.</p>
+<h3>3.10 Kết nối AutoCAD (lệnh DZTWEB)</h3>
+<p>Trang web gửi trắc dọc, cột và dây sang AutoCAD đang mở trên <b>chính máy tính đó</b>, và lấy lại vị trí, loại cột bạn sửa trong bản vẽ để tính lại và kiểm tra. Cần AutoCAD 2023 hoặc 2024 trên Windows, mở trang bằng Chrome, Edge hoặc Firefox trên cùng máy.</p>
+<p><b>Cài plugin (một lần)</b></p>
+<ol>
+<li>Ở khung <b>Kết nối AutoCAD</b> (cột kết quả của thẻ Đường dây) bấm <b>Tải plugin AutoCAD</b>, giải nén <code>DZTWEB_AutoCAD.zip</code>.
+<li>Đóng AutoCAD, chạy <code>DZTWEB\CaiDat.cmd</code> (chép vào <code>%APPDATA%\Autodesk\ApplicationPlugins</code>, không cần quyền quản trị).
+<li>Mở lại AutoCAD. Lần đầu AutoCAD có thể hỏi có nạp <code>DZTBA.Web.dll</code> không, chọn <b>Luôn nạp</b>.
+</ol>
+<p>Nếu đã cài DZTBA110 bản 2.5 trở lên thì lệnh DZTWEB có sẵn trong DZTBA, không cần cài thêm. Gỡ: chạy <code>GoCaiDat.cmd</code>.</p>
+<p><b>Dùng</b></p>
+<ol>
+<li>Trong AutoCAD mở hoặc tạo một bản vẽ, gõ <code>DZTWEB</code>. Dòng lệnh hiện <b>mã kết nối 6 số</b>.
+<li>Trên trang, nhập mã vào khung <b>Kết nối AutoCAD</b>, bấm <b>Kết nối</b>. Chrome, Edge có thể hỏi quyền truy cập thiết bị trên mạng cục bộ: chọn <b>Cho phép</b> (trang chỉ nói chuyện với máy của bạn qua địa chỉ 127.0.0.1).
+<li>Bấm <b>Tính toán</b> như thường, rồi <b>Gửi sang CAD</b>. AutoCAD vẽ trắc dọc (ngang 1 đơn vị = 1 m, đứng phóng 10 lần, in N 1/5000, Đ 1/500): mặt đất, đường khoảng cách an toàn yêu cầu (nét đứt), dây thấp nhất ở độ võng lớn nhất, giao chéo, block cột, bảng tên cột, loại cột, lý trình, khoảng cột và danh sách hạng mục không đạt. Khoảng cột và cột không đạt vẽ ở lớp <code>DZT-WEB-KHONGDAT</code> màu đỏ. Gửi lại thì bản vẽ cũ gửi từ web được xoá và vẽ lại đúng chỗ, phần bạn tự vẽ thêm giữ nguyên.
+<li>Rà và sửa trong CAD: kéo block cột theo phương ngang (<code>MOVE</code> hoặc kéo grip) để dời cột; bấm đúp vào block, sửa thuộc tính <code>LOAI</code> để đổi loại cột (đúng mã trong danh mục cột, bảng cuối thẻ Hướng dẫn); <code>COPY</code> block để thêm cột (đặt tên mới ở thuộc tính <code>TEN</code>); xoá block để bỏ cột.
+<li>Bấm <b>Lấy từ CAD và tính lại</b>. Trang đọc lý trình từ vị trí các block (so với đường mặt đất), <b>không rải lại cột</b> mà kiểm tra đúng tuyến cột trong CAD: khoảng cách an toàn, khoảng cột gió và trọng lượng, góc lái, cơ lý từng khoảng néo. Dòng thông báo nói số cột đã dời, đổi loại, thêm, bỏ. Nếu tích <b>Vẽ lại trong CAD sau khi tính</b> thì bản vẽ được vẽ lại theo kết quả mới (dây võng lại, tô đỏ chỗ không đạt).
+<li>Chọn block cột trong CAD thì cột đó tô vàng trên trắc dọc của trang. Bấm vào một cột trên trắc dọc của trang thì AutoCAD phóng tới và chọn cột đó.
+</ol>
+<p>Muốn quay về rải cột tự động thì bấm <b>Tính toán</b>. Đổi thông số (dây, khí hậu…) rồi bấm <b>Tính lại theo cột CAD</b> để kiểm tra lại cùng tuyến cột. Gõ <code>DZTWEBTAT</code> để tắt cầu nối; mỗi lần gõ <code>DZTWEB</code> sau khi tắt có mã mới.</p>
+<p>Dự án mở từ file .dzt: khi gửi sang CAD trang gửi kèm file <code>_ddk.dzt</code>. Nếu DZTBA110 đang chạy thì file được mở làm dự án hiện hành, dùng tiếp <code>DZTMATCAT</code>, <code>DZTXUATBO</code>… như sau lệnh <code>DZTMO</code>; nếu không thì file lưu ở <code>%TEMP%\DZTWEB</code>.</p>
+<p>Lưu ý:</p>
+<ul>
+<li>Cầu nối chỉ nghe trên 127.0.0.1 (cổng 47110 đến 47119), máy khác trong mạng không vào được. Chỉ trang <code>https://giang3e-web.github.io</code> và trang thử trên máy (<code>http://localhost</code>) được gửi lệnh, và phải đúng mã kết nối; nhập sai 10 lần thì mã tự đổi.
+<li>Không dời đường mặt đất gửi từ web: lý trình cột được đo từ điểm đầu đường này. Dời cả bản vẽ (mặt đất cùng cột) thì không sao.
+<li>Trang mở bên trong claude.ai không kết nối được AutoCAD; mở trang GitHub Pages trong trình duyệt.
+<li>Nếu AutoCAD đang chạy một lệnh hoặc mở hộp thoại, trang báo AutoCAD đang bận: bấm Esc trong AutoCAD rồi thử lại.
+</ul>
 <h2>4. Thiết kế từ bình đồ CAD</h2>
 <p>Thẻ <b>Bình đồ CAD</b> làm thay phần nhập tay tuyến và trắc dọc: mở bình đồ địa hình, chọn tim tuyến, trang tự lấy trắc dọc, vật giao chéo, rải cột và tạo bộ bản vẽ. File bình đồ chỉ đọc trong trình duyệt, không gửi đi đâu.</p>
 <h3>4.1 Chuẩn bị file bình đồ</h3>
@@ -414,5 +443,6 @@ ddk danh-muc</code></pre>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
 <script src="app.js"></script>
 <script src="cad.js"></script>
+<script src="acad.js"></script>
 </body>
 </html>

@@ -75,3 +75,26 @@ def test_webapp(tmp_path, monkeypatch):
         assert r["co_dzt"] and json.loads(W.make_file("dzt"))["name"].endswith("_dzt.zip")
     t = json.loads(W.tram_tinh(W.tram_mau()))
     assert len(t["bao_ve"]) == 3
+
+
+def test_kiem_tra_cot_tu_cad(tmp_path, monkeypatch):
+    """Cột lấy từ AutoCAD (DZTWEB): giữ nguyên vị trí thì kết quả như rải tự động, dời cột thì báo không đạt."""
+    import webapp as W
+    monkeypatch.setattr(W, "WORK", tmp_path)
+    monkeypatch.setattr(W, "PROJ", tmp_path / "du_an")
+    monkeypatch.setattr(W, "OUT", tmp_path / "ket_qua")
+    monkeypatch.setattr(W, "EXAMPLES", ROOT / "examples")
+    d = json.loads(W.load_example("110kV_1mach"))
+    r = json.loads(W.run_line(json.dumps(d)))
+    pay = json.loads(W.cad_payload())
+    assert pay["cot"] and pay["dat"] and pay["day"] and "dzt" not in pay
+    cots = [{"ten": c["ten"], "loai": c["loai"], "ly_trinh": c["s"]} for c in pay["cot"]]
+    d["cot_co_dinh"] = cots
+    r2 = json.loads(W.run_line(json.dumps(d)))
+    assert r2["co_dinh"] and len(r2["cot"]) == len(r["cot"]) and r2["so_khong_dat"] == r["so_khong_dat"]
+    i = next(k for k, c in enumerate(pay["cot"]) if c["chuc_nang"] == "do")
+    cots[i]["ly_trinh"] += 40
+    cots[i + 1]["loai"] = "KHONG_CO"
+    r3 = json.loads(W.run_line(json.dumps(d | {"cot_co_dinh": cots})))
+    hm = [c["hang_muc"] for c in r3["kiem_tra"] if not c["ok"]]
+    assert any("loại cột" in h for h in hm) and r3["so_khong_dat"] > r["so_khong_dat"]

@@ -208,10 +208,44 @@ def run_line(data_json: str) -> str:
             fn.cache_clear()
     data = json.loads(data_json)
     path = _write_project(data)
-    res = run_project(path)
+    fixed = data.get("cot_co_dinh") or None
+    res = run_project(path, fixed_towers=fixed)
     STATE["res"] = res
     STATE["raw"] = data["raw"]
+    STATE["co_dinh"] = bool(fixed)
     return _j(_clean(_result_view(res)))
+
+
+def cad_payload() -> str:
+    """Số liệu gửi sang AutoCAD (lệnh DZTWEB của DZTBA): trắc dọc, cột, dây, các hạng mục không đạt.
+    Nếu dự án mở từ file .dzt thì kèm nội dung file _ddk.dzt để DZTBA nạp làm dự án đang mở."""
+    res = STATE.get("res")
+    if res is None or res.profile is None:
+        raise ValueError("Chưa có kết quả tuyến, hãy bấm Tính toán trước.")
+    ve = _plot(res)
+    raw = STATE.get("raw", {}) or {}
+    by_name = {t.name: t for t in res.towers}
+    for c in ve["cot"]:
+        t = by_name.get(c["ten"])
+        if t is not None:
+            c["chuc_nang"] = t.ttype.function
+            c["loi"] = [ch["hang_muc"] for ch in t.checks if not ch["ok"]] + [w for w in t.warnings]
+    out = {
+        "phien_ban": 1, "ten": res.cfg.name, "kv": res.cfg.kv, "mach": res.cfg.circuits,
+        "day_dan": res.conductor.code,
+        "lech_ly_trinh": float((raw.get("dzt", {}) or {}).get("station_offset", 0.0)),
+        "co_dinh": bool(STATE.get("co_dinh")),
+        "khong_dat": [c["hang_muc"] for c in res.all_checks() if not c["ok"]][:60],
+        **ve,
+    }
+    src = STATE.get("dzt_src")
+    if src:
+        from ddk.dzt import export_dzt
+        off = float((raw.get("dzt", {}) or {}).get("station_offset", 0.0))
+        OUT.mkdir(parents=True, exist_ok=True)
+        p = export_dzt(res, src, OUT / (Path(src).stem + "_ddk.dzt"), off)
+        out["dzt"] = {"ten": p.name, "noi_dung": p.read_text(encoding="utf-8-sig")}
+    return _j(_clean(out))
 
 
 def _result_view(res) -> dict:
@@ -245,6 +279,7 @@ def _result_view(res) -> dict:
     d["canh_bao"] = res.warnings
     d["ve"] = _plot(res)
     d["co_dzt"] = bool(STATE.get("dzt_src"))
+    d["co_dinh"] = bool(STATE.get("co_dinh"))
     return d
 
 

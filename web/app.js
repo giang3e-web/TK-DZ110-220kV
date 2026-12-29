@@ -218,11 +218,13 @@ $("fileProj").addEventListener("change", async (e) => {
   e.target.value = "";
   await loadProject(ext === "zip" ? "import_project_zip" : "import_dzt_path", path);
 });
-$("runLine").addEventListener("click", runLine);
-async function runLine() {
+$("runLine").addEventListener("click", () => runLine());
+// fixed: danh sách cột {ten, loai, ly_trinh} lấy từ AutoCAD (acad.js) = chỉ kiểm tra, không rải lại
+async function runLine(fixed) {
   showErr("lineErr", "");
   if (!L.raw.line?.kv) { showErr("lineErr", "Chưa có cấp điện áp. Hãy mở một dự án mẫu hoặc nhập số liệu."); return; }
   const data = { raw: L.raw, files: Object.fromEntries(Object.entries(L.files).map(([k, v]) => [k, normCsv(v)])) };
+  if (Array.isArray(fixed)) data.cot_co_dinh = fixed;
   try {
     busy("Đang tính: chọn dây, cơ lý, rải cột, kiểm tra…"); await tick();
     const t0 = performance.now();
@@ -265,6 +267,7 @@ function renderLineResult() {
   document.querySelectorAll("[data-rt]").forEach((b) => b.addEventListener("click", () => { resTab = b.dataset.rt; renderLineResult(); }));
   $("resBody").innerHTML = resBody(resTab);
   drawProfile();
+  document.dispatchEvent(new CustomEvent("tkdz:ketqua"));
 }
 
 function checkRows(list) {
@@ -338,10 +341,11 @@ function drawProfile() {
   const every = Math.max(1, Math.ceil(v.cot.length / ((Wd - padL) / 16)));
   v.cot.forEach((t, i) => {
     const x = X(t.s), yt = Y(t.z + t.h);
-    g += `<line x1="${x}" x2="${x}" y1="${Y(t.z)}" y2="${yt}" stroke="${t.dat ? "var(--ink)" : "var(--bad)"}" stroke-width="${t.neo ? 3 : 1.4}"><title>${esc(t.ten)} ${esc(t.loai)}, lý trình ${fmt(t.s, 1)} m</title></line>`;
+    g += `<line data-cot="${esc(t.ten)}" x1="${x}" x2="${x}" y1="${Y(t.z)}" y2="${yt}" stroke="${t.dat ? "var(--ink)" : "var(--bad)"}" stroke-width="${t.neo ? 3 : 1.4}"><title>${esc(t.ten)} ${esc(t.loai)}, lý trình ${fmt(t.s, 1)} m</title></line>`;
     if (i % every === 0 || t.neo) g += `<text transform="translate(${x + 3} ${yt - 4}) rotate(-60)">${esc(t.ten)}</text>`;
   });
   box.innerHTML = `<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Trắc dọc tuyến, cột và dây dẫn">${g}</svg>`;
+  document.dispatchEvent(new CustomEvent("tkdz:tracdoc"));
 }
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(x, 1e-9)))); const m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 const roLine = new ResizeObserver(() => { if (tab === "line") drawProfile(); else if (tab === "tram") drawMap(); });
@@ -483,6 +487,9 @@ function drawMap() {
 }
 
 // ---------------------------------------------------------------- khởi động
+// cầu nối với acad.js (khung Kết nối AutoCAD)
+self.TKDZ = { get res() { return LRES; }, get ready() { return !!W; }, callStr: (fn, arg) => (arg === undefined ? W[fn]() : W[fn](arg)), run: runLine, busy, pyErr, esc, fmt };
+
 async function boot() {
   try {
     setBoot("Đang tải bộ tính Python (Pyodide)…");

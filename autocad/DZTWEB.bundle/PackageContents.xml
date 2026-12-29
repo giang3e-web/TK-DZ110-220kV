@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AppVersion="1.0.0" Name="DZTWEB" Description="Cau noi trang web TK-DZ voi AutoCAD: lenh DZTWEB, DZTWEBTAT" ProductCode="{6E0B0C52-6D3C-4B7E-9C1A-2F5D7A110B01}" UpgradeCode="{6E0B0C52-6D3C-4B7E-9C1A-2F5D7A110B02}">
+  <CompanyDetails Name="TK-DZ" />
+  <Components>
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.2" SeriesMax="R24.3" />
+    <ComponentEntry AppName="DZTBA.Web" ModuleName="./Contents/DZTBA.Web.dll" AppType=".Net" LoadOnAutoCADStartup="True" />
+  </Components>
+</ApplicationPackage>

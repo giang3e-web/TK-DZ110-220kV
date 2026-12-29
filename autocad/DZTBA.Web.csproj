@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bien dich: dotnet build -c Release  (Windows hoac Linux, khong can cai AutoCAD; thu vien AutoCAD lay tu NuGet AutoCAD.NET 24.2 = AutoCAD 2023) -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework><OutputType>Library</OutputType><AssemblyName>DZTBA.Web</AssemblyName>
+    <LangVersion>latest</LangVersion><PlatformTarget>x64</PlatformTarget><Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>DZTWEB.bundle/Contents/</OutputPath><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="AutoCAD.NET" Version="24.2.0" ExcludeAssets="runtime" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>

@@ -47,7 +47,7 @@ def load_config(path: str | Path) -> tuple[D.DesignConfig, dict, Path]:
     return cfg, raw, base
 
 
-def run_project(path: str | Path) -> D.DesignResult:
+def run_project(path: str | Path, fixed_towers: list[dict] | None = None) -> D.DesignResult:
     cfg, raw, base = load_config(path)
     rt = raw.get("route", {})
     pts = RT.load_route(base / rt["points"]) if rt.get("points") else None
@@ -57,6 +57,6 @@ def run_project(path: str | Path) -> D.DesignResult:
     elif pts:
         prof = RT.flat_profile(pts[-1].station, 0.0, rt.get("default_area", "dat_co_gioi"))
     crossings = RT.load_crossings(base / rt["crossings"]) if rt.get("crossings") else []
-    res = D.run(cfg, pts, prof, crossings)
+    res = D.run(cfg, pts, prof, crossings, fixed_towers)
     res.raw = raw
     return res

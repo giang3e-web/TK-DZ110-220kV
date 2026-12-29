@@ -106,6 +106,18 @@ def md_to_html(md: str) -> str:
     return "\n".join(out)
 
 
+def _plugin_zip(path: Path) -> None:
+    """Gói plugin AutoCAD DZTWEB (autocad/) để tải từ trang web: bundle đã biên dịch, CaiDat.cmd, hướng dẫn, mã nguồn."""
+    src = ROOT / "autocad"
+    if not (src / "DZTWEB.bundle" / "Contents" / "DZTBA.Web.dll").exists():
+        print("Chưa có autocad/DZTWEB.bundle/Contents/DZTBA.Web.dll, bỏ qua gói plugin")
+        return
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(src.rglob("*")):
+            if f.is_file() and not any(p in ("bin", "obj") for p in f.relative_to(src).parts):
+                z.write(f, "DZTWEB/" + f.relative_to(src).as_posix())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "docs"))
@@ -117,8 +129,9 @@ def main() -> None:
     guide = md_to_html((ROOT / "HUONG_DAN_SU_DUNG.md").read_text(encoding="utf-8"))
     page = (WEB / "index.html").read_text(encoding="utf-8").replace("<!--HUONG_DAN-->", guide)
     (out / "index.html").write_text(page, encoding="utf-8")
-    for js in ("app.js", "cad.js"):
+    for js in ("app.js", "cad.js", "acad.js"):
         shutil.copy(WEB / js, out / js)
+    _plugin_zip(out / "DZTWEB_AutoCAD.zip")
     (out / ".nojekyll").write_text("")
     with zipfile.ZipFile(out / "ddk.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted((ROOT / "ddk").rglob("*")):
