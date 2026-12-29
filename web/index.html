@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TK-DZ: thiết kế đường dây 22–500 kV và trạm biến áp</title>
+<meta name="claude:search" content="Phần mềm web thiết kế đường dây trên không 22 đến 500 kV và tính toán trạm biến áp, chạy mô-đun Python ddk ngay trong trình duyệt. Người dùng nhập số liệu tuyến, trắc dọc, khí hậu hoặc mở file .dzt, bấm tính để rải cột tự động, xem trắc dọc có đường dây võng, bảng kiểm tra và tải Excel, Word, DXF. Có tính nhanh chọn dây, cơ lý, cách điện, nối đất và tab trạm biến áp với nối đất IEEE 80, thanh cái, kim thu sét. Giao diện trắng, đen, xám bê tông với một điểm vàng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mut:light-dark(#5b5b57,#a6a6a0);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#eeeeeb,#232321);--line:light-dark(#c4c4bf,#3d3d3a);--y:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe3e0,#3b1f1d);--ok:light-dark(#1d6b3a,#7fd8a0);--wire:light-dark(#1f4fd1,#7ea2ff);--req:light-dark(#c62828,#ff7b73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.15;margin:0 0 10px;font-weight:600}
+h3{font-size:17px;margin:18px 0 8px;font-weight:600}
+a{color:inherit}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.brand{font-weight:700;font-size:17px;margin-inline-end:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:500;color:var(--mut);padding:10px 10px 7px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#boot{font-size:14px;color:var(--mut)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+section.tab[hidden]{display:none}
+.lead{color:var(--mut);max-width:70ch;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+button,.btn,select,input,textarea{font:inherit}
+button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--con2)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--y);color:#111;border-color:#111;font-weight:700}
+button.go:hover{filter:brightness(.95);background:var(--y)}
+button.small{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+input,select,textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px 10px;min-height:44px;width:100%}
+textarea{font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:180px;resize:vertical;white-space:pre;overflow-wrap:normal}
+label{display:block;font-size:14px;color:var(--mut)}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+label.chk input{width:22px;min-height:22px;height:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tag{display:inline-block;font-size:12px;background:var(--con);color:var(--ink);padding:0 6px;margin-inline-start:4px;vertical-align:1px}
+.layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+details.box{border:1px solid var(--line);margin:0 0 10px;background:var(--bg)}
+details.box>summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style:none;display:flex;justify-content:space-between}
+details.box>summary::after{content:"+";font-weight:400}
+details.box[open]>summary::after{content:"−"}
+details.box>div{padding:0 14px 14px}
+.panel{background:var(--con2);padding:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0}
+.figs div{background:var(--bg);padding:10px 12px}
+.figs b{display:block;font-size:26px;line-height:1.1;font-weight:600}
+.figs span{font-size:13px;color:var(--mut)}
+.find{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:600;margin:0}
+.find.bad{color:var(--bad)}
+.chart{background:var(--con2);border:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.chart svg{display:block}
+.chart text{font:11px "Hanken Grotesk",sans-serif;fill:var(--ink)}
+.legend{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-inline-end:6px}
+.subtabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 10px}
+.subtabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);padding:0 12px;min-height:44px}
+.subtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+th{font-weight:600;background:var(--con2);position:sticky;top:0}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.bad td{background:var(--badbg)}
+.okt{color:var(--ok);font-weight:600}.badt{color:var(--bad);font-weight:600}
+.tbl{max-height:560px;overflow:auto;border:1px solid var(--line)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note{font-size:14px;color:var(--mut);max-width:80ch}
+.err{background:var(--badbg);color:var(--bad);padding:10px 12px;margin:10px 0;white-space:pre-wrap;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{border:1px solid var(--line);padding:16px}
+.card h2{margin-bottom:12px}
+.out{margin-top:12px}
+.kv{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;font-size:14px}
+.kv div{border-bottom:1px solid var(--line);padding:5px 0}
+.kv div:nth-child(2n){text-align:end;font-variant-numeric:tabular-nums}
+#busy{position:fixed;inset-inline:0;bottom:0;background:#111;color:#fff;padding:12px 16px;font-size:15px;z-index:9;display:none}
+#busy.on{display:block}
+.rows input{min-height:38px;padding:4px 6px;font-size:15px}
+.rows td{padding:3px 4px}
+.rows td:last-child{width:44px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);background:var(--con2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;padding:6px 0 4px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.guide h1{font-size:30px;margin:0 0 12px}.guide h2{margin-top:28px}.guide pre{background:var(--con2);padding:10px;font-size:13px}.guide blockquote{margin:12px 0;padding:8px 14px;border-inline-start:4px solid var(--y);background:var(--con2)}.guide table{margin:8px 0 14px}.guide li{margin:3px 0}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);font-size:13px;margin:2px}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">TK-DZ web</div>
+    <nav role="tablist">
+      <button role="tab" data-tab="line" aria-selected="true">Đường dây</button>
+      <button role="tab" data-tab="quick" aria-selected="false">Tính nhanh</button>
+      <button role="tab" data-tab="tram" aria-selected="false">Trạm biến áp</button>
+      <button role="tab" data-tab="help" aria-selected="false">Hướng dẫn</button>
+    </nav>
+    <div id="boot">Đang tải bộ tính Python…</div>
+  </div>
+</header>
+<main>
+
+<section class="tab" id="tab-line">
+  <div class="hero">
+    <div>
+      <h1>Thiết kế đường dây 22–500 kV</h1>
+      <p class="lead">Nhập số liệu hoặc mở file .dzt của DZTBA110, bấm Tính toán. Mô-đun ddk chọn dây, tính cơ lý, cách điện, rải cột trên trắc dọc và kiểm tra theo QCVN 26:2025/BCT, chạy ngay trong trình duyệt, không gửi số liệu đi đâu.</p>
+    </div>
+    <div class="tools" style="margin:0">
+      <select id="exSel" aria-label="Dự án mẫu" style="width:auto;flex:1 1 220px"></select>
+      <button id="exLoad" class="small">Mở mẫu</button>
+      <label class="btn small" style="color:var(--ink);font-size:14px">Mở .dzt hoặc .zip<input id="fileProj" type="file" accept=".dzt,.zip,.xml" hidden></label>
+    </div>
+  </div>
+  <div class="layout" style="margin-top:16px">
+    <div id="lineForm"></div>
+    <div>
+      <div class="tools" style="margin-top:0">
+        <button class="go" id="runLine" disabled>Tính toán</button>
+        <span id="projName" class="note"></span>
+      </div>
+      <div id="lineErr"></div>
+      <div id="lineOut"><div class="empty">Kết quả, trắc dọc và các file tải về hiện ở đây sau khi tính.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-quick" hidden>
+  <h1>Tính nhanh</h1>
+  <p class="lead">Các phép tính lẻ giống lệnh dòng lệnh ddk chon-day, co-ly, cach-dien, noi-dat.</p>
+  <div class="cards" style="margin-top:18px">
+    <div class="card"><h2>Chọn tiết diện dây</h2><div id="qSel"></div><button class="small" data-q="sel">Tính</button><div class="out" id="qSelOut"></div></div>
+    <div class="card"><h2>Cơ lý dây và bảng căng dây</h2><div id="qMech"></div><button class="small" data-q="mech">Tính</button><div class="out" id="qMechOut"></div></div>
+    <div class="card"><h2>Số bát cách điện</h2><div id="qIns"></div><button class="small" data-q="ins">Tính</button><div class="out" id="qInsOut"></div></div>
+    <div class="card"><h2>Nối đất cột</h2><div id="qGnd"></div><button class="small" data-q="gnd">Tính</button><div class="out" id="qGndOut"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-tram" hidden>
+  <div class="hero">
+    <div>
+      <h1>Trạm biến áp 110 kV, 220 kV</h1>
+      <p class="lead">Dòng điện, ngắn mạch, tự dùng, ắc quy, chống sét van, cáp lộ tổng, thanh cái, nối đất IEEE 80 và kim thu sét. Công thức chuyển nguyên từ phần mềm DZTBA110 (SubCalc.cs, Tram220.cs), phần đã lược bớt ghi ở cuối kết quả.</p>
+    </div>
+    <div class="tools" style="margin:0">
+      <button id="tramMau" class="small">Nạp số liệu trạm mẫu</button>
+      <button class="go" id="runTram" disabled>Tính trạm</button>
+    </div>
+  </div>
+  <div class="layout" style="margin-top:16px">
+    <div id="tramForm"></div>
+    <div><div id="tramErr"></div><div id="tramOut"><div class="empty">Kết quả kiểm tra và bản đồ vùng bảo vệ chống sét hiện ở đây.</div></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-help" hidden>
+  <div class="guide" style="max-width:80ch">
+    <!--HUONG_DAN-->
+    <h2>Mã khu vực trắc dọc và mã giao chéo trong thư viện</h2>
+    <div class="tbl" id="areaTbl"></div>
+    <h2 style="margin-top:20px">Danh mục cột trong thư viện</h2>
+    <div class="tbl" id="towerTbl"></div>
+  </div>
+</section>
+</main>
+<div id="busy" role="status"></div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

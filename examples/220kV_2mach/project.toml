@@ -1,0 +1,48 @@
+# Ví dụ: tuyến, trắc dọc, giao chéo là SỐ LIỆU GIẢ LẬP.
+# Tuyến, trắc dọc, giao chéo là SỐ LIỆU GIẢ LẬP.
+[project]
+name = "ĐZ 220kV 2 mạch 2xACSR330 - ví dụ"
+
+[line]
+kv = 220
+circuits = 2
+conductor = "330/43"
+bundle = 2
+bundle_spacing_m = 0.4
+ground_wire = "OPGW-90"
+insulator = "U120B"
+pollution = "trung_binh"
+
+[load]
+p_mw = 450
+cos_phi = 0.95
+tmax_h = 2500
+du_allow_pct = 5
+
+[climate]
+wind_zone = "I-A"
+t_min = 5
+t_tb = 24
+t_max = 40
+altitude_m = 430
+
+[short_circuit]
+ik1_ka = 25
+t_s = 0.3
+gw_share = 0.5         # giả định: 2 dây chống sét chia dòng
+
+[grounding]
+rho_ohm_m = 400
+
+[route]
+points = "route_points.csv"
+profile = "profile.csv"
+crossings = "crossings.csv"
+
+[design]
+design_span_m = 380
+min_span_m = 100
+
+[output]
+dir = "ket_qua"
+formats = ["md", "xlsx", "docx", "dxf", "json"]

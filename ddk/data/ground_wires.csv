@@ -1,0 +1,8 @@
+# GIA DINH: thong so day chong set / OPGW tham khao, PHAI thay bang catalogue nha san xuat duoc chon
+# k_sc: hang so K cong thuc on dinh nhiet I = K*S/sqrt(t) - QCVN 26:2025 muc 2.3.2.13 (thep ma kem 56; thep phu nhom 91-117 lay 91; ACSR 93)
+code,loai,area_mm2,d_mm,mass_kg_km,rts_N,E_N_mm2,alpha_1e6,k_sc
+TK50,thep,49.5,9.0,400,59400,185000,11.5,56
+TK70,thep,71.3,10.8,570,85500,185000,11.5,56
+OPGW-70,opgw,70.0,11.5,450,75000,120000,15.0,91
+OPGW-90,opgw,90.0,13.0,600,98000,118000,15.5,91
+OPGW-120,opgw,120.0,15.0,780,125000,115000,16.0,91

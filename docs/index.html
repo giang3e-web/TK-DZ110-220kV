@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TK-DZ: thiết kế đường dây 22–500 kV và trạm biến áp</title>
+<meta name="claude:search" content="Phần mềm web thiết kế đường dây trên không 22 đến 500 kV và tính toán trạm biến áp, chạy mô-đun Python ddk ngay trong trình duyệt. Người dùng nhập số liệu tuyến, trắc dọc, khí hậu hoặc mở file .dzt, bấm tính để rải cột tự động, xem trắc dọc có đường dây võng, bảng kiểm tra và tải Excel, Word, DXF. Có tính nhanh chọn dây, cơ lý, cách điện, nối đất và tab trạm biến áp với nối đất IEEE 80, thanh cái, kim thu sét. Giao diện trắng, đen, xám bê tông với một điểm vàng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mut:light-dark(#5b5b57,#a6a6a0);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#eeeeeb,#232321);--line:light-dark(#c4c4bf,#3d3d3a);--y:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe3e0,#3b1f1d);--ok:light-dark(#1d6b3a,#7fd8a0);--wire:light-dark(#1f4fd1,#7ea2ff);--req:light-dark(#c62828,#ff7b73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.15;margin:0 0 10px;font-weight:600}
+h3{font-size:17px;margin:18px 0 8px;font-weight:600}
+a{color:inherit}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.brand{font-weight:700;font-size:17px;margin-inline-end:auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:500;color:var(--mut);padding:10px 10px 7px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#boot{font-size:14px;color:var(--mut)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+section.tab[hidden]{display:none}
+.lead{color:var(--mut);max-width:70ch;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+button,.btn,select,input,textarea{font:inherit}
+button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--con2)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--y);color:#111;border-color:#111;font-weight:700}
+button.go:hover{filter:brightness(.95);background:var(--y)}
+button.small{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--wire);outline-offset:2px}
+input,select,textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px 10px;min-height:44px;width:100%}
+textarea{font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:180px;resize:vertical;white-space:pre;overflow-wrap:normal}
+label{display:block;font-size:14px;color:var(--mut)}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+label.chk input{width:22px;min-height:22px;height:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tag{display:inline-block;font-size:12px;background:var(--con);color:var(--ink);padding:0 6px;margin-inline-start:4px;vertical-align:1px}
+.layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+details.box{border:1px solid var(--line);margin:0 0 10px;background:var(--bg)}
+details.box>summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style:none;display:flex;justify-content:space-between}
+details.box>summary::after{content:"+";font-weight:400}
+details.box[open]>summary::after{content:"−"}
+details.box>div{padding:0 14px 14px}
+.panel{background:var(--con2);padding:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0}
+.figs div{background:var(--bg);padding:10px 12px}
+.figs b{display:block;font-size:26px;line-height:1.1;font-weight:600}
+.figs span{font-size:13px;color:var(--mut)}
+.find{font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:600;margin:0}
+.find.bad{color:var(--bad)}
+.chart{background:var(--con2);border:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.chart svg{display:block}
+.chart text{font:11px "Hanken Grotesk",sans-serif;fill:var(--ink)}
+.legend{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-inline-end:6px}
+.subtabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 10px}
+.subtabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);padding:0 12px;min-height:44px}
+.subtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+th{font-weight:600;background:var(--con2);position:sticky;top:0}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.bad td{background:var(--badbg)}
+.okt{color:var(--ok);font-weight:600}.badt{color:var(--bad);font-weight:600}
+.tbl{max-height:560px;overflow:auto;border:1px solid var(--line)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note{font-size:14px;color:var(--mut);max-width:80ch}
+.err{background:var(--badbg);color:var(--bad);padding:10px 12px;margin:10px 0;white-space:pre-wrap;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{border:1px solid var(--line);padding:16px}
+.card h2{margin-bottom:12px}
+.out{margin-top:12px}
+.kv{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;font-size:14px}
+.kv div{border-bottom:1px solid var(--line);padding:5px 0}
+.kv div:nth-child(2n){text-align:end;font-variant-numeric:tabular-nums}
+#busy{position:fixed;inset-inline:0;bottom:0;background:#111;color:#fff;padding:12px 16px;font-size:15px;z-index:9;display:none}
+#busy.on{display:block}
+.rows input{min-height:38px;padding:4px 6px;font-size:15px}
+.rows td{padding:3px 4px}
+.rows td:last-child{width:44px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);background:var(--con2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;padding:6px 0 4px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.guide h1{font-size:30px;margin:0 0 12px}.guide h2{margin-top:28px}.guide pre{background:var(--con2);padding:10px;font-size:13px}.guide blockquote{margin:12px 0;padding:8px 14px;border-inline-start:4px solid var(--y);background:var(--con2)}.guide table{margin:8px 0 14px}.guide li{margin:3px 0}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid var(--line);font-size:13px;margin:2px}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">TK-DZ web</div>
+    <nav role="tablist">
+      <button role="tab" data-tab="line" aria-selected="true">Đường dây</button>
+      <button role="tab" data-tab="quick" aria-selected="false">Tính nhanh</button>
+      <button role="tab" data-tab="tram" aria-selected="false">Trạm biến áp</button>
+      <button role="tab" data-tab="help" aria-selected="false">Hướng dẫn</button>
+    </nav>
+    <div id="boot">Đang tải bộ tính Python…</div>
+  </div>
+</header>
+<main>
+
+<section class="tab" id="tab-line">
+  <div class="hero">
+    <div>
+      <h1>Thiết kế đường dây 22–500 kV</h1>
+      <p class="lead">Nhập số liệu hoặc mở file .dzt của DZTBA110, bấm Tính toán. Mô-đun ddk chọn dây, tính cơ lý, cách điện, rải cột trên trắc dọc và kiểm tra theo QCVN 26:2025/BCT, chạy ngay trong trình duyệt, không gửi số liệu đi đâu.</p>
+    </div>
+    <div class="tools" style="margin:0">
+      <select id="exSel" aria-label="Dự án mẫu" style="width:auto;flex:1 1 220px"></select>
+      <button id="exLoad" class="small">Mở mẫu</button>
+      <label class="btn small" style="color:var(--ink);font-size:14px">Mở .dzt hoặc .zip<input id="fileProj" type="file" accept=".dzt,.zip,.xml" hidden></label>
+    </div>
+  </div>
+  <div class="layout" style="margin-top:16px">
+    <div id="lineForm"></div>
+    <div>
+      <div class="tools" style="margin-top:0">
+        <button class="go" id="runLine" disabled>Tính toán</button>
+        <span id="projName" class="note"></span>
+      </div>
+      <div id="lineErr"></div>
+      <div id="lineOut"><div class="empty">Kết quả, trắc dọc và các file tải về hiện ở đây sau khi tính.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-quick" hidden>
+  <h1>Tính nhanh</h1>
+  <p class="lead">Các phép tính lẻ giống lệnh dòng lệnh ddk chon-day, co-ly, cach-dien, noi-dat.</p>
+  <div class="cards" style="margin-top:18px">
+    <div class="card"><h2>Chọn tiết diện dây</h2><div id="qSel"></div><button class="small" data-q="sel">Tính</button><div class="out" id="qSelOut"></div></div>
+    <div class="card"><h2>Cơ lý dây và bảng căng dây</h2><div id="qMech"></div><button class="small" data-q="mech">Tính</button><div class="out" id="qMechOut"></div></div>
+    <div class="card"><h2>Số bát cách điện</h2><div id="qIns"></div><button class="small" data-q="ins">Tính</button><div class="out" id="qInsOut"></div></div>
+    <div class="card"><h2>Nối đất cột</h2><div id="qGnd"></div><button class="small" data-q="gnd">Tính</button><div class="out" id="qGndOut"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-tram" hidden>
+  <div class="hero">
+    <div>
+      <h1>Trạm biến áp 110 kV, 220 kV</h1>
+      <p class="lead">Dòng điện, ngắn mạch, tự dùng, ắc quy, chống sét van, cáp lộ tổng, thanh cái, nối đất IEEE 80 và kim thu sét. Công thức chuyển nguyên từ phần mềm DZTBA110 (SubCalc.cs, Tram220.cs), phần đã lược bớt ghi ở cuối kết quả.</p>
+    </div>
+    <div class="tools" style="margin:0">
+      <button id="tramMau" class="small">Nạp số liệu trạm mẫu</button>
+      <button class="go" id="runTram" disabled>Tính trạm</button>
+    </div>
+  </div>
+  <div class="layout" style="margin-top:16px">
+    <div id="tramForm"></div>
+    <div><div id="tramErr"></div><div id="tramOut"><div class="empty">Kết quả kiểm tra và bản đồ vùng bảo vệ chống sét hiện ở đây.</div></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-help" hidden>
+  <div class="guide" style="max-width:80ch">
+    <h1>Hướng dẫn sử dụng phần mềm web TK-DZ: thiết kế đường dây 22–500 kV và trạm biến áp</h1>
+<p>Phần mềm chạy hoàn toàn trong trình duyệt. Bộ tính là mô-đun Python <b>ddk</b> chạy bằng Pyodide (Python biên dịch sang WebAssembly), nên không cần cài đặt, không cần máy chủ, và số liệu bạn nhập không gửi đi đâu.</p>
+<blockquote>Kết quả là tính toán hỗ trợ thiết kế. Người thiết kế phải kiểm tra số liệu đầu vào, các giá trị ghi <b>giả định</b>, và chịu trách nhiệm về hồ sơ.</blockquote>
+<h2>1. Phạm vi</h2>
+<ul>
+<li><b>Đường dây trên không 22, 35, 110, 220, 500 kV</b>: chọn dây ACSR, tổn thất điện áp, cách điện, cơ lý dây và bảng căng dây, rải cột tự động trên trắc dọc, kiểm tra khoảng cách an toàn và giao chéo, kiểm tra cột (khoảng cột gió, trọng lượng, góc lái, khoảng cách pha, góc bảo vệ), dây chống sét, chống rung, nối đất cột, khối lượng.
+<li><b>Trạm biến áp 110 kV, 220 kV</b>: dòng điện, ngắn mạch, tự dùng, ắc quy, chống sét van, cáp lộ tổng, thanh cái ống hoặc dây mềm, lưới nối đất theo IEEE Std 80-2000, vùng bảo vệ của kim thu sét, bể dầu sự cố.
+<li><b>Tính nhanh</b>: chọn tiết diện dây, cơ lý một khoảng cột kèm bảng căng dây, số bát cách điện, nối đất cột.
+<li>Căn cứ chính: QCVN 26:2025/BCT (Thông tư 51/2025/TT-BCT, hiệu lực 01/6/2026); sơ đồ cột trong <i>Quy định công tác thiết kế dự án lưới điện 110 kV÷500 kV, Tập 4.2</i> (EVN); TCVN 2737; IEEE Std 80-2000.
+</ul>
+<h2>2. Mở phần mềm</h2>
+<ol>
+<li>Mở trang web bằng Chrome, Edge, Firefox hoặc Safari bản mới, trên máy tính hoặc máy tính bảng. Điện thoại dùng được nhưng màn hình nhỏ.
+<li>Lần đầu mở, trang tải bộ tính Python khoảng 12 MB (ô góc trên bên phải ghi “Đang tải bộ tính Python…”). Khi ô đó ghi <b>“Sẵn sàng”</b> thì bắt đầu dùng. Các lần sau trình duyệt dùng lại bản đã tải nên nhanh hơn.
+<li>Trang có bốn thẻ: <b>Đường dây</b>, <b>Tính nhanh</b>, <b>Trạm biến áp</b>, <b>Hướng dẫn</b>.
+<li>Số liệu bạn nhập được lưu trong trình duyệt của máy đang dùng (localStorage). Mở lại trang thì thấy số liệu cũ. Máy khác hoặc trình duyệt khác không thấy. Muốn mang dự án sang máy khác, bấm <b>Dự án .zip</b> để tải về rồi mở lại bằng nút <b>Mở .dzt hoặc .zip</b>.
+</ol>
+<h2>3. Thiết kế đường dây</h2>
+<h3>3.1 Trình tự làm việc</h3>
+<ol>
+<li><b>Mở một dự án</b>: chọn dự án mẫu trong ô chọn rồi bấm <b>Mở mẫu</b>, hoặc bấm <b>Mở .dzt hoặc .zip</b> để mở file của bạn.
+<li><b>Sửa thông số</b> ở các mục bên trái (bấm tên mục để mở, đóng).
+<li><b>Nhập số liệu tuyến</b> ở mục “Số liệu tuyến (CSV)”: tuyến, trắc dọc, giao chéo, và nếu có thì bảng loại cột, dây chống sét riêng.
+<li>Bấm <b>Tính toán</b> (nút vàng). Một lần tính thường mất dưới 1 giây đến vài giây.
+<li>Đọc kết luận, trắc dọc, các bảng. Sửa số liệu và tính lại cho đến khi đạt.
+<li>Tải kết quả: Excel, Word, DXF, Markdown, JSON, dự án .zip.
+</ol>
+<h3>3.2 Dự án mẫu</h3>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Mẫu</th><th>Nội dung</th></tr></thead><tbody><tr><td>ĐZ 22kV - ví dụ</td><td>~1,5 km, cột BTLT, dây tự chọn</td></tr><tr><td>ĐZ 35kV - ví dụ</td><td>~3 km, cột BTLT</td></tr><tr><td>ĐZ 110kV 1 mạch ACSR185 + OPGW</td><td>~7,9 km, có sông, đường, ĐZ 22 kV, cáp viễn thông giao chéo</td></tr><tr><td>ĐZ 220kV 2 mạch 2xACSR330</td><td>~6 km, phân pha 2 dây</td></tr><tr><td>ĐZ 500kV 2 mạch 4xACSR330</td><td>~9 km, phân pha 4 dây, cột Đ52, N521, N522</td></tr></tbody></table></div>
+<p>Tuyến, trắc dọc và giao chéo của các mẫu là <b>số liệu giả lập</b> để minh hoạ, không phải số liệu khảo sát.</p>
+<h3>3.3 Mở file của bạn</h3>
+<ul>
+<li><b>File .dzt</b> của phần mềm AutoCAD DZTBA110 (đường dây 110/220 kV): trang đọc bảng loại cột, trắc dọc, địa vật, khí hậu, dây dẫn, dây chống sét của file, tạo dự án ddk. Sau khi tính, nút <b>File _ddk.dzt (.zip)</b> tải về bản sao file .dzt có danh sách cột mới do ddk rải. Giải nén rồi mở bằng lệnh <code>DZTMO</code> trong AutoCAD để vẽ mặt cắt dọc, tổng kê, xuất hồ sơ.
+<li><b>File .zip dự án ddk</b>: file tải bằng nút <b>Dự án .zip</b> (gồm <code>project.toml</code> và các file CSV). Dùng để mang dự án sang máy khác, lưu lại phương án, hoặc chạy lệnh <code>ddk thiet-ke</code> trên máy tính.
+</ul>
+<h3>3.4 Các thông số</h3>
+<p><b>Công trình và dây</b></p>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Ô</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Tên công trình</td><td>Ghi lên thuyết minh, bảng tính, bản vẽ</td></tr><tr><td>Cấp điện áp</td><td>22, 35, 110, 220, 500 kV</td></tr><tr><td>Số mạch</td><td>1 hoặc 2; phải có cột cùng cấp điện áp, cùng số mạch trong thư viện hoặc bảng loại cột riêng</td></tr><tr><td>Dây dẫn ACSR</td><td>33 loại theo QCVN 26:2025 Bảng H.9; “Tự chọn theo Jkt” thì chương trình chọn tiết diện chuẩn gần F = I/Jkt rồi tăng dần đến khi đạt dòng cho phép, tổn thất điện áp, vầng quang, tiết diện tối thiểu</td></tr><tr><td>Số dây phân pha</td><td>1, 2, 3, 4 (500 kV thường 4)</td></tr><tr><td>Dây chống sét</td><td>TK50, TK70, OPGW-70/90/120 (thông số <b>giả định</b>), hoặc nhập bảng riêng ở thẻ “Dây chống sét”. “Mặc định”: OPGW-70 cho 110/220 kV, OPGW-120 cho 500 kV, không có cho 22/35 kV</td></tr><tr><td>Bát cách điện</td><td>U70BL, U120B, U160BS (thông số <b>giả định</b>). Mặc định U70BL (≤110 kV), U120B (220 kV), U160BS (500 kV)</td></tr><tr><td>Mức ô nhiễm</td><td>Chiều dài đường rò riêng 16/20/25/31 mm/kV</td></tr><tr><td>Chiều dài chuỗi đỡ</td><td>Để 0 thì tự tính từ số bát và phụ kiện</td></tr></tbody></table></div>
+<p><b>Phụ tải</b>: công suất P (MW), cosφ, Tmax (giờ/năm, chọn Jkt theo Bảng 2.15), tổn thất điện áp cho phép, phụ tải cực đại ban đêm (Jkt tăng 40%).</p>
+<p><b>Khí hậu</b>: vùng gió (W0 theo vùng là <b>giả định</b>, phải đối chiếu QCVN 02:2022/BXD theo địa danh) hoặc nhập W0 tay; Tmin, Ttb, Tmax; chiều dày băng (0 = không có); dạng địa hình A/B/C; độ cao so mặt biển (trên 1000 m thêm bát cách điện, tăng khoảng cách cách điện); vùng nhiều giông sét (ảnh hưởng giới hạn góc bảo vệ); hệ số tin cậy gió 1,2.</p>
+<p><b>Ngắn mạch và nối đất</b>: dòng ngắn mạch 1 pha Ik1 và thời gian cắt để kiểm tra ổn định nhiệt dây chống sét; tỉ lệ dòng qua một dây chống sét (0,5 khi có 2 dây); điện trở suất đất ρ; khu vực có dân cư.</p>
+<p><b>Rải cột</b></p>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Ô</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Khoảng cột thiết kế</td><td>Dùng tính cơ lý sơ bộ (mặc định 100/130/300/380/450 m cho 22/35/110/220/500 kV)</td></tr><tr><td>Khoảng cột nhỏ nhất, lớn nhất</td><td>Giới hạn khi rải; khoảng lớn nhất còn bị giới hạn bởi khoảng cột gió cho phép của cột</td></tr><tr><td>Bước dò vị trí</td><td>Khoảng dịch vị trí cột khi tìm (5–10 m)</td></tr><tr><td>Dự phòng khoảng cách</td><td>Cộng thêm vào khoảng cách an toàn khi rải (sai số khảo sát, dão dây), <b>giả định</b> 0,5 m</td></tr><tr><td>Khoảng néo dài nhất</td><td>Dài hơn thì thêm cột néo thẳng</td></tr><tr><td>Số mũ chi phí cột</td><td>Chi phí cột ~ H^k để so sánh phương án, <b>giả định</b> 1,5</td></tr><tr><td>Độ võng DCS / dây dẫn</td><td>Căng dây chống sét sao cho võng bằng tỉ lệ này lần võng dây dẫn ở Ttb, <b>giả định</b> 0,9</td></tr><tr><td>Khu vực mặc định</td><td>Mã khu vực cho các dòng trắc dọc không ghi mã</td></tr><tr><td>Ghi chú (*1) Bảng 2.17</td><td>Dùng ứng suất cho phép cao hơn cho ACSR từ 120 mm² khi đủ điều kiện ghi chú</td></tr></tbody></table></div>
+<h3>3.5 Số liệu tuyến (CSV)</h3>
+<p>Mỗi bảng là văn bản CSV, dòng đầu là tên cột, dòng bắt đầu bằng <code>#</code> là ghi chú. Có thể <b>dán thẳng từ Excel</b> (cột cách nhau bằng tab được tự đổi thành dấu phẩy), hoặc bấm <b>Nạp file CSV</b>. Số thập phân dùng dấu chấm.</p>
+<p><b>Tuyến</b> (<code>route_points.csv</code>): toạ độ các điểm góc, gồm điểm đầu và điểm cuối. Lý trình và góc lái tự tính. Mỗi điểm góc là một cột néo.</p>
+<pre><code>name,x,y
+TBA A,0,0
+G1,900,120
+TBA B,7550,2000</code></pre>
+<p><b>Trắc dọc</b> (<code>profile.csv</code>): lý trình (m, tính từ điểm đầu), cao độ (m), mã khu vực áp dụng từ điểm đó trở đi, <code>no_tower</code> = 1 là cấm đặt cột tại đoạn đó (ví dụ lòng sông).</p>
+<pre><code>station,elevation,area,no_tower
+0,15.1,ngoai_tang_cuong,0
+400,14.2,dat_co_gioi,0
+3940,9.5,dat_co_gioi,1
+4010,10.2,dat_co_gioi,0</code></pre>
+<p>Mã khu vực (tính khoảng cách từ mặt đất): <code>dat_co_gioi</code> (không dân cư, xe cơ giới qua được), <code>dat_kho_den</code>, <code>dat_rat_kho_den</code>, <code>ngoai_tang_cuong</code>, <code>tang_cuong</code>, <code>oto_khong_dan_cu</code>, <code>oto_tang_cuong</code>, <code>oto_ngoai_tang_cuong</code>, <code>cao_toc</code>. Bảng đầy đủ kèm trị số ở thẻ <b>Hướng dẫn</b> của trang. Với 500 kV, QCVN không quy định trị số cho <code>ngoai_tang_cuong</code>, <code>tang_cuong</code>, <code>nha_cong_trinh</code>, nên phần mềm báo lỗi nếu dùng các mã này.</p>
+<p><b>Giao chéo</b> (<code>crossings.csv</code>): lý trình, mã, cao độ đỉnh vật (để trống nếu nhập chiều cao), chiều cao vật so với mặt đất, bề rộng vùng cấm đặt cột, tên.</p>
+<pre><code>station,code,top_elevation,height,width,name
+1500,oto_ngoai_tang_cuong,,0,30,Đường tỉnh
+3975,song_co_tau,14.0,,70,Sông (mực nước + tĩnh không)
+5200,giao_cheo_ddk,,11.0,20,ĐZ 22kV hiện có</code></pre>
+<p>Mã giao chéo (tính khoảng cách từ đỉnh vật): <code>duong_sat</code>, <code>vien_thong</code>, <code>song_co_tau</code>, <code>mat_nuoc</code>, <code>mat_de</code>, <code>bo_de</code>, <code>dap_tran</code>, <code>nha_cong_trinh</code>, <code>cap_treo_ong</code>, <code>giao_cheo_ddk</code>, <code>cay</code>; các mã đường ô tô tính từ mặt đất.</p>
+<p><b>Loại cột</b> (<code>towers.csv</code>, tuỳ chọn): để trống thì dùng thư viện. Nhập bảng riêng khi dự án có danh mục cột thật:</p>
+<pre><code>code,kv,circuits,chuc_nang,vat_lieu,cach_dien,min_angle_deg,max_angle_deg,max_wind_span_m,max_weight_span_m,height_total_m,phases,gw,nguon
+D110-1-22.6,110,1,do,thep,treo,0,2,350,450,22.6,-2.6:14.8;2.6:14.8;-2.0:18.8,0.0:22.6,TL</code></pre>
+<ul>
+<li><code>chuc_nang</code>: <code>do</code> (đỡ), <code>neo</code> (néo góc, néo thẳng), <code>cuoi</code> (néo cuối).
+<li><code>cach_dien</code>: <code>treo</code> (chuỗi treo, trừ chiều dài chuỗi khi tính độ cao dây) hoặc <code>dung</code> (sứ đứng).
+<li><code>phases</code>, <code>gw</code>: toạ độ điểm treo <code>x:y</code> (m) so với tim cột và mặt đất, cách nhau bằng <code>;</code>.
+<li>Cột đỡ được dùng để rải; cột néo được chọn theo góc lái (<code>min_angle_deg</code>–<code>max_angle_deg</code>).
+</ul>
+<p><b>Dây chống sét</b> (<code>ground_wires.csv</code>, tuỳ chọn): <code>code,loai,area_mm2,d_mm,mass_kg_km,rts_N,E_N_mm2,alpha_1e6,k_sc</code> theo catalogue.</p>
+<h3>3.6 Đọc kết quả</h3>
+<ul>
+<li><b>Dòng kết luận</b>: số cột và số hạng mục không đạt (chữ đỏ khi có hạng mục không đạt).
+<li><b>Các chỉ số</b>: dây dẫn, dòng điện, tổn thất điện áp, số bát đỡ / néo, chiều dài tuyến, số khoảng néo.
+<li><b>Trắc dọc</b>: nền xám là mặt đất, đường đỏ nét đứt là cao độ yêu cầu (mặt đất + khoảng cách an toàn), đường xanh là dây dẫn thấp nhất ở trạng thái võng lớn nhất, khoảng cột không đạt vẽ đỏ đậm, cột néo nét đậm, vạch vàng là vật giao chéo. Bấm ×2, ×4, ×8 để phóng to và kéo ngang. Rê chuột lên dây hoặc cột để xem dư khoảng cách, lý trình.
+<li><b>Các thẻ bảng</b>:
+<li><i>Kiểm tra</i>: mọi hạng mục, không đạt xếp lên đầu và tô đỏ, có căn cứ điều khoản.
+<li><i>Cột</i>: lý trình, cao độ, loại, chiều cao, góc lái, khoảng cột gió, khoảng cột trọng lượng (ở Tmin), góc lệch chuỗi sứ, nguồn số liệu cột (Tập 4.2 hay giả định), ghi chú.
+<li><i>Khoảng cột</i>: chiều dài, chênh cao điểm treo, độ võng lớn nhất, dư khoảng cách nhỏ nhất và vị trí, yếu tố khống chế; bảng giao chéo.
+<li><i>Khoảng néo, căng dây</i>: khoảng cột đại biểu, ứng suất và độ võng ở các trạng thái, trạng thái khống chế, bảng căng dây theo nhiệt độ cho từng khoảng cột thực tế.
+<li><i>Điện, cách điện</i>: chọn dây, các phương án đã xét, cách điện, cơ lý ở khoảng cột thiết kế, khoảng cột tới hạn, nối đất cột.
+<li><i>Khối lượng</i>: số cột theo loại, chiều dài và khối lượng dây, số chuỗi cách điện, nối đất.
+<li><i>Giả định</i>: các số liệu giả định cần kiểm tra.
+</ul>
+<h3>3.7 Xử lý hạng mục không đạt thường gặp</h3>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Hạng mục</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>Khoảng cách an toàn khoảng cột</td><td>Giảm khoảng cột lớn nhất, thêm cột cao hơn vào bảng loại cột, kiểm tra lại mã khu vực, cao độ vật giao chéo</td></tr><tr><td>“Không tìm được vị trí đạt khoảng cách”</td><td>Đoạn trắc dọc quá trũng hoặc bị cấm đặt cột quá dài; thêm điểm góc, mở rộng vùng được đặt cột, dùng cột cao hơn</td></tr><tr><td>Khoảng cột trọng lượng (cột bị nhổ)</td><td>Cột đỡ đặt ở chỗ trũng; dời cột, thay cột néo, hoặc tăng giới hạn nếu cột thật cho phép</td></tr><tr><td>Ổn định nhiệt dây chống sét</td><td>Tăng tiết diện OPGW/dây chống sét, kiểm tra Ik1, thời gian cắt, tỉ lệ chia dòng</td></tr><tr><td>Tổn thất điện áp, dòng cho phép</td><td>Tăng tiết diện, phân pha, hoặc kiểm tra lại công suất, cosφ</td></tr><tr><td>Khoảng cách pha trên cột</td><td>Dùng cột có xà dài hơn hoặc giảm khoảng cột (độ võng nhỏ hơn)</td></tr><tr><td>Điện trở nối đất cột</td><td>Phương án tia đã thử đến 8 tia × 60 m; cần cọc sâu, hoá chất giảm điện trở hoặc thiết kế riêng</td></tr></tbody></table></div>
+<h3>3.8 Tải kết quả</h3>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Nút</th><th>File</th></tr></thead><tbody><tr><td>Excel tính toán</td><td><code>tinh_toan.xlsx</code>: tổng hợp, kiểm tra (tô đỏ dòng không đạt), chọn dây, cơ lý, bảng căng dây từng khoảng néo, cột, khoảng cột, giao chéo, khối lượng, giả định</td></tr><tr><td>Thuyết minh Word</td><td><code>thuyet_minh.docx</code>: căn cứ, số liệu đầu vào, chọn dây, cách điện, cơ lý, rải cột, khoảng cách, nối đất, khối lượng, tổng hợp kiểm tra, giả định</td></tr><tr><td>Trắc dọc DXF (.zip)</td><td><code>trac_doc.dxf</code> nén zip: lớp DIA_HINH, KHOANG_CACH, DAY_DAN, COT, GIAO_CHEO, CHU, BANG; trục đứng phóng đại 10 lần (in ngang 1:2000, đứng 1:200). Chữ không dấu</td></tr><tr><td>Báo cáo .md, Kết quả .json</td><td>Thuyết minh dạng Markdown; toàn bộ kết quả dạng JSON để xử lý tiếp</td></tr><tr><td>File _ddk.dzt (.zip)</td><td>Chỉ có khi dự án mở từ .dzt; mở bằng <code>DZTMO</code> trong AutoCAD DZTBA110</td></tr><tr><td>Dự án .zip</td><td><code>project.toml</code> + CSV, mở lại trên trang hoặc chạy trên máy</td></tr><tr><td>Tất cả (.zip)</td><td>Gom các file trên</td></tr></tbody></table></div>
+<h3>3.9 Chạy trên máy tính (không cần trình duyệt)</h3>
+<pre><code>pip install -e &quot;.[bao-cao]&quot;
+ddk thiet-ke examples/110kV_1mach/project.toml
+ddk thiet-ke du_an/project.toml          # du_an là thư mục giải nén từ &quot;Dự án .zip&quot;
+ddk nhap-dzt du_an.dzt thu_muc_ddk        # tạo dự án từ file .dzt
+ddk chon-day --kv 500 --p 1800 --cos 0.95 --L 9 --tmax 4500 --mach 2 --phan-pha 4
+ddk co-ly --day 330/43 --kv 500 --khoang-cot 450 --vung-gio II-A --tmin 5 --ttb 25 --tmax 40
+ddk cach-dien --kv 500 --bat U160BS --o-nhiem trung_binh
+ddk noi-dat --rho 300 --kv 500 --chieu-cao-cot 63
+ddk tram                                  # trạm mẫu 110 kV; ddk tram --mau tram.json để lấy file số liệu
+ddk danh-muc</code></pre>
+<p>Kết quả trên máy và trên web giống nhau vì dùng chung mô-đun ddk.</p>
+<h2>4. Tính nhanh</h2>
+<div class="tbl" style="max-height:none"><table><thead><tr><th>Phép tính</th><th>Nhập</th><th>Kết quả</th></tr></thead><tbody><tr><td>Chọn tiết diện dây</td><td>U, P, cosφ, chiều dài, Tmax, ΔU cho phép, số mạch, phân pha</td><td>Dây chọn, I, Jkt, F kinh tế, r0, x0, ΔU, ΔP, ΔA, bảng kiểm tra</td></tr><tr><td>Cơ lý dây và bảng căng dây</td><td>Dây, U, khoảng cột đại biểu, vùng gió hoặc W0, nhiệt độ, băng, địa hình, độ cao quy đổi, các khoảng cột thực tế, dải nhiệt độ</td><td>Ứng suất, độ võng các trạng thái, trạng thái khống chế, khoảng cột tới hạn, bảng căng dây</td></tr><tr><td>Số bát cách điện</td><td>U, loại bát, mức ô nhiễm, độ cao</td><td>Số bát đỡ / néo, chiều dài chuỗi, khoảng cách cách điện tại cột</td></tr><tr><td>Nối đất cột</td><td>ρ, U, chiều cao cột, có dây chống sét, khu dân cư</td><td>Điện trở yêu cầu (Bảng 1.18), phương án tia, R tính</td></tr></tbody></table></div>
+<h2>5. Trạm biến áp</h2>
+<ol>
+<li>Mở thẻ <b>Trạm biến áp</b>, bấm <b>Nạp số liệu trạm mẫu</b> (trạm 110/22 kV 63 MVA mẫu của phần mềm DZTBA110).
+<li>Sửa số liệu ở các mục: máy biến áp, thiết bị và ngắn mạch, chống sét van, cáp lộ tổng, thanh cái, tự dùng và ắc quy, nối đất, mặt bằng và độ cao cần bảo vệ (các độ cao cách nhau bằng dấu <code>;</code>, ví dụ <code>3;8;11</code>).
+<li>Sửa bảng <b>Phụ tải tự dùng</b> (đánh dấu “Sửa chữa” cho phụ tải chỉ dùng khi sửa chữa) và bảng <b>Kim thu sét</b> (toạ độ X, Y trên mặt bằng trạm, gốc ở góc dưới bên trái, và độ cao đỉnh kim). Bấm <b>Thêm dòng</b> hoặc <b>×</b> để thêm, xoá.
+<li>Bấm <b>Tính trạm</b>.
+</ol>
+<p>Kết quả gồm:</p>
+<ul>
+<li>Dòng kết luận, bảng kiểm tra (không đạt tô đỏ).
+<li><b>Bản đồ vùng bảo vệ chống sét</b>: mặt bằng trạm chia ô 1 m, ô đỏ là chưa được bảo vệ ở độ cao đang chọn, vòng nét đứt là bán kính bảo vệ rx của từng kim. Bấm các nút “hx = … m” để đổi độ cao.
+<li>Các nhóm tính toán: dòng điện và ngắn mạch (dòng ngắn mạch phía hạ để 0 thì tính qua máy biến áp theo Un với hệ số 1,1), tự dùng, ắc quy NiCd, chống sét van (Uc, Ur), cáp lộ tổng, thanh cái (ống: ứng suất tĩnh ≤ 160, tổng ≤ 220 N/mm²; dây mềm: dòng cho phép, ổn định nhiệt, lực căng), nối đất IEEE 80 (Rg, Em, Es, GPR, tiết diện dây lưới), bán kính bảo vệ từng kim, bể dầu.
+<li>Tải <b>Excel</b>, <b>Word</b>, <b>JSON</b>.
+</ul>
+<p>Đã lược so với phần mềm AutoCAD DZTBA110: chưa kiểm tra khoảng cách theo bố trí ngăn lộ, chưa đếm thiết bị theo ngăn, chưa kiểm tra tỷ số CT từng ngăn, chưa vẽ mặt bằng, chưa tính chiếu sáng, biến dòng, biến điện áp.</p>
+<h2>6. Đường dây 500 kV</h2>
+<ul>
+<li>Thư viện có cột 2 mạch theo sơ đồ cột Tập 4.2 mục I.1: cột đỡ <b>Đ52-63, Đ52-67</b>, cột néo 1 thân <b>N521-58A/B, N521-62A/B</b>, cột néo 2 thân <b>N522-51, 57, 60 (C/D/E)</b>. Trong bảng mã viết <code>D52-…</code> (không dấu).
+<li>Chiều cao cột và cao độ xà dưới suy từ kích thước sơ đồ (Đ52-63: xà dưới 37,5 m, khoảng xà 10,5 m; N521: khoảng xà 11,4 m, dây chống sét cao hơn xà trên 5,5 m). <b>Tầm xà, khoảng cột gió và trọng lượng cho phép, góc lái của từng cột là giả định</b>; N522 lấy khoảng xà như N521 (giả định). Nên nhập bảng loại cột thật của dự án.
+<li>Bát mặc định U160BS, dây chống sét mặc định OPGW-120 (thông số giả định), khoảng cột thiết kế mặc định 450 m.
+</ul>
+<h2>7. Thư viện block CAD</h2>
+<p><code>blocks/ThuVienBlock.dwg</code> (trong kho mã) có sẵn 24 loại cột 110 kV và 4 loại móng trụ theo Tập 4.2, vẽ theo mét. Dùng với phần mềm AutoCAD DZTBA110 (lệnh <code>DZTGANKHOI</code> gán block cho loại cột, loại móng; <code>DZTVETUDONG</code> đặt cột, móng và treo dây), hoặc chèn bằng <code>INSERT</code> trong AutoCAD. Block cột vẽ mặt chính, không kèm móng; block móng vẽ mặt đứng cả móng.</p>
+<h2>8. Giả định và giới hạn</h2>
+<ul>
+<li>Giả định cần đối chiếu: E, α của dây ACSR; thông số dây chống sét, OPGW, bát cách điện; W0 theo vùng gió và hệ số k(ze) theo TCVN 2737:1995; tên cột, tầm xà, khoảng cột cho phép, góc của cột (trừ chiều cao cột 110/220/500 kV lấy từ Tập 4.2); dự phòng khoảng cách 0,5 m; Umax và khoảng cách trung bình hình học mặc định.
+<li>Chưa tính kết cấu cột, móng, lực đầu cột.
+<li>Khoảng cách giao chéo ĐDK lấy trị số nhỏ nhất của Bảng 2.38, chưa nội suy theo khoảng cách đến cột.
+<li>Góc lệch chuỗi sứ chỉ báo giá trị, chưa so với khoảng trống cửa sổ cột.
+<li>Rải cột tối ưu cục bộ (tham lam có quay lui), chưa tối ưu toàn tuyến.
+</ul>
+<h2>9. Câu hỏi thường gặp</h2>
+<p><b>Trang đứng ở “Đang tải bộ tính Python…”?</b> Trang cần tải Pyodide từ cdn.jsdelivr.net. Kiểm tra mạng, tường lửa công ty, rồi tải lại trang.</p>
+<p><b>Bấm tải mà không thấy file?</b> Trình duyệt có thể chặn tải nhiều file liên tiếp; cho phép tải trong thanh địa chỉ, hoặc dùng nút “Tất cả (.zip)”.</p>
+<p><b>Mở file DXF thế nào?</b> Giải nén file <code>.zip</code> rồi mở <code>trac_doc.dxf</code> bằng AutoCAD, BricsCAD, LibreCAD hoặc chèn vào bản vẽ bằng <code>INSERT</code>.</p>
+<p><b>Sao kết quả khác phần mềm cũ?</b> Kiểm tra cùng số liệu đầu vào (W0, nhiệt độ, dây, bảng loại cột, khoảng cách yêu cầu) và các giả định ở thẻ “Giả định”.</p>
+<p><b>Số liệu có bị gửi đi không?</b> Không. Mọi phép tính chạy trong trình duyệt; trang chỉ tải bộ tính từ CDN và file của trang.</p>
+    <h2>Mã khu vực trắc dọc và mã giao chéo trong thư viện</h2>
+    <div class="tbl" id="areaTbl"></div>
+    <h2 style="margin-top:20px">Danh mục cột trong thư viện</h2>
+    <div class="tbl" id="towerTbl"></div>
+  </div>
+</section>
+</main>
+<div id="busy" role="status"></div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

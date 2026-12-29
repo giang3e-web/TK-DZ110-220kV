@@ -1,0 +1,15 @@
+# Nguon: QCVN 26:2025/BCT Bang 2.17 - Ung suat cho phep theo % ung suat keo dut
+# pct_max: khi tai trong ngoai lon nhat va nhiet do thap nhat; pct_tb: khi nhiet do trung binh nam
+# pct_max_note1: gia tri (*1) cho ACSR tu 120 mm2 (xem ghi chu Bang 2.17, nguoi dung tu bat khi du dieu kien)
+loai,s_min,s_max,ratio_min,ratio_max,pct_max,pct_max_note1,pct_tb
+acsr,16,25,0,99,35,35,25
+acsr,35,95,0,99,40,40,25
+acsr,120,120,5.0,99,40,50,25
+acsr,120,120,0,5.0,45,50,25
+acsr,150,9999,0,99,45,50,25
+thep,0,9999,0,99,50,50,30
+opgw,0,9999,0,99,50,50,30
+nhom,16,35,0,99,35,35,25
+nhom,50,95,0,99,40,40,25
+nhom,120,9999,0,99,45,45,25
+dong,0,9999,0,99,50,50,30

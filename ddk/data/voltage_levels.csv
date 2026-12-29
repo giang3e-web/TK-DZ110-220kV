@@ -1,0 +1,12 @@
+# kv: dien ap danh dinh. Nguon tung cot ghi o cot "nguon" ben duoi
+# umax_kv: dien ap lam viec lon nhat - GIA DINH theo IEC 60038 (khong co trong tai lieu dinh kem)
+# service_life: Bang 2.20; min_corona_mm2: Bang 2.24; switching_kv: Bang 2.28
+# n_disc_suspension_le35: so bat chuoi do <=35kV (muc 2.3.3.11.2a)
+# flood_return_pct: tan suat lu tinh toan (2.3.4.3.2); gw_required: day chong set bat buoc (2.3.3.13.1a)
+# dtb_default_m: khoang cach trung binh hinh hoc giua cac pha - GIA DINH khi chua co cot
+kv,umax_kv,service_life,min_corona_mm2,switching_kv,n_disc_suspension_le35,flood_return_pct,gw_required,dtb_default_m
+22,24,15,0,0,2,5,0,1.5
+35,38.5,15,0,0,3,5,0,2.5
+110,123,20,70,312,0,2,1,4.5
+220,245,30,240,620,0,2,1,8.0
+500,525,40,330,1175,0,1,1,14.0

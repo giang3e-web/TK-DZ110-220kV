@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddk-design"
+version = "0.1.0"
+description = "Phần mềm web và mô-đun Python thiết kế đường dây trên không 22-500 kV theo QCVN 26:2025/BCT, tính toán trạm biến áp"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+bao-cao = ["openpyxl", "python-docx", "ezdxf"]
+dev = ["pytest", "openpyxl", "python-docx", "ezdxf"]
+
+[project.scripts]
+ddk = "ddk.cli:main"
+
+[tool.setuptools]
+packages = ["ddk", "ddk.report"]
+
+[tool.setuptools.package-data]
+ddk = ["data/*.csv", "templates/*"]

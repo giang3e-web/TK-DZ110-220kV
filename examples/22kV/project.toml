@@ -1,0 +1,35 @@
+# Ví dụ: tuyến, trắc dọc, giao chéo là SỐ LIỆU GIẢ LẬP.
+[project]
+name = "ĐZ 22kV - ví dụ"
+
+[line]
+kv = 22
+circuits = 1
+conductor = "auto"
+
+[load]
+p_mw = 4
+cos_phi = 0.9
+tmax_h = 4000
+du_allow_pct = 5
+
+[climate]
+wind_zone = "II-A"
+t_min = 5
+t_tb = 25
+t_max = 40
+
+[grounding]
+rho_ohm_m = 60
+
+[route]
+points = "route_points.csv"
+profile = "profile.csv"
+crossings = "crossings.csv"
+
+[design]
+min_span_m = 40
+
+[output]
+dir = "ket_qua"
+formats = ["md", "xlsx", "docx", "dxf", "json"]

@@ -1,0 +1,8 @@
+# GIA DINH: thong so bat cach dien tham khao (thuy tinh/gom), PHAI doi chieu catalogue
+# creepage_mm: chieu dai duong ro 1 bat (QCVN yeu cau >=250mm cho DDK <=35kV); kieu: treo/dung
+code,kieu,height_mm,creepage_mm,mass_kg,fail_load_kN
+U70BL,treo,146,320,3.5,70
+U120B,treo,146,320,3.9,120
+U160BS,treo,170,380,6.0,160
+PIN-24,dung,0,600,6.0,12.5
+PIN-38,dung,0,900,9.0,12.5

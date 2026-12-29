@@ -1,0 +1,11 @@
+# GIA DINH: ap luc gio co so W0 (daN/m2) theo vung gio. Gia tri thong dung cua QCVN 02:2009/BXD & TCVN 2737:1995.
+# Bat buoc doi chieu vung gio va W0 theo dia danh trong QCVN 02:2022/BXD truoc khi dung chinh thuc.
+zone,w0_dan_m2
+I-A,55
+I-B,65
+II-A,83
+II-B,95
+III-A,110
+III-B,125
+IV-B,155
+V-B,185

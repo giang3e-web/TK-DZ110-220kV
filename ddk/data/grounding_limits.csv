@@ -1,0 +1,7 @@
+# Nguon: QCVN 26:2025/BCT Bang 1.18 - Dien tro noi dat cot DDK (rho tinh bang Ohm.m)
+# rho > 5000: R = 6e-3 * rho
+rho_max,r_max
+100,10
+500,15
+1000,20
+5000,30

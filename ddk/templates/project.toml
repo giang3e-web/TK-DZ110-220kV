@@ -1,0 +1,49 @@
+# Dự án mẫu - thay toàn bộ số liệu bằng số liệu khảo sát và tính toán của dự án
+[project]
+name = "Tên công trình"
+
+[line]
+kv = 110
+circuits = 1
+conductor = "185/29"     # "auto" để chương trình tự chọn theo Jkt
+ground_wire = "OPGW-70"  # thông số OPGW trong ground_wires.csv là giả định
+insulator = "U70BL"
+pollution = "trung_binh" # nhe / trung_binh / nang / rat_nang
+
+[load]
+p_mw = 49
+cos_phi = 0.95
+tmax_h = 1800            # giả định cho nhà máy điện mặt trời
+du_allow_pct = 5
+
+[climate]
+wind_zone = "IV-B"       # giả định, kiểm tra theo QCVN 02:2022/BXD
+t_min = 8
+t_tb = 24
+t_max = 40
+terrain = "B"
+altitude_m = 20
+high_lightning = true
+
+[short_circuit]
+ik1_ka = 10            # giả định, lấy theo tính toán ngắn mạch của dự án
+t_s = 0.3
+
+[grounding]
+rho_ohm_m = 150
+populated = true
+
+[route]
+points = "route_points.csv"
+profile = "profile.csv"
+crossings = "crossings.csv"
+
+[design]
+design_span_m = 300
+min_span_m = 80
+step_m = 5
+clearance_margin_m = 0.5
+
+[output]
+dir = "ket_qua"
+formats = ["md", "xlsx", "docx", "dxf", "json"]

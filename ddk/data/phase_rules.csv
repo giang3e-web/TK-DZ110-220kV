@@ -1,0 +1,9 @@
+# Khoang cach cach dien / pha (m). Nguon: QCVN 26:2025/BCT
+code,mo_ta,nguon,kv22,kv35,kv110,kv220,kv500
+mach_lien_ke,Khoang cach nho nhat tren cot giua day dan 2 mach lien ke (day tran / chuoi treo),Bang 2.26,2.0,3.0,4.0,6.0,8.5
+than_cot_sua_chua,Khoang cach nho nhat phan mang dien den than cot khi sua chua,Bang 2.27,1.5,1.5,1.5,2.5,4.0
+cd_khi_quyen_treo,Khoang cach cach dien tai cot - qua dien ap khi quyen (cach dien treo),Bang 2.30,0.35,0.40,1.00,1.80,3.20
+cd_khi_quyen_dung,Khoang cach cach dien tai cot - qua dien ap khi quyen (cach dien dung),Bang 2.30,0.25,0.35,,,
+cd_noi_bo,Khoang cach cach dien tai cot - qua dien ap noi bo,Bang 2.30,0.15,0.30,0.80,1.60,3.00
+cd_van_hanh,Khoang cach cach dien tai cot - dien ap van hanh lon nhat,Bang 2.30,0.07,0.10,0.25,0.55,1.15
+pha_dao_pha_khi_quyen,Giua cac day dan tai cot dao pha/re nhanh - qua dien ap khi quyen,Bang 2.31,0.45,0.50,1.35,2.50,4.00

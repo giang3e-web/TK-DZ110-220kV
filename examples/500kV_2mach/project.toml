@@ -1,0 +1,49 @@
+# Ví dụ: ĐZ 500kV 2 mạch, phân pha 4×ACSR330, ~9 km, cột Đ52/N521/N522 (Tập 4.2).
+# Tuyến, trắc dọc, giao chéo là SỐ LIỆU GIẢ LẬP. Tầm xà, khoảng cột cho phép cột 500 kV là giả định.
+[project]
+name = "ĐZ 500kV 2 mạch 4xACSR330 - ví dụ"
+
+[line]
+kv = 500
+circuits = 2
+conductor = "330/43"
+bundle = 4
+bundle_spacing_m = 0.45  # giả định
+ground_wire = "OPGW-120" # thông số giả định
+insulator = "U160BS"     # giả định
+pollution = "trung_binh"
+
+[load]
+p_mw = 1800
+cos_phi = 0.95
+tmax_h = 4500
+du_allow_pct = 5
+
+[climate]
+wind_zone = "II-A"       # giả định, kiểm tra theo QCVN 02:2022/BXD
+t_min = 5
+t_tb = 25
+t_max = 40
+altitude_m = 180
+
+[short_circuit]
+ik1_ka = 30              # giả định
+t_s = 0.3
+gw_share = 0.5           # 2 dây chống sét chia dòng (giả định)
+
+[grounding]
+rho_ohm_m = 300
+
+[route]
+points = "route_points.csv"
+profile = "profile.csv"
+crossings = "crossings.csv"
+
+[design]
+design_span_m = 450
+min_span_m = 150
+step_m = 10
+
+[output]
+dir = "ket_qua"
+formats = ["md", "xlsx", "docx", "dxf", "json"]

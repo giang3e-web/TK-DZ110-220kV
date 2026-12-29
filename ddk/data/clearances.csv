@@ -1,0 +1,23 @@
+# Khoang cach an toan (m) - Nguon: QCVN 26:2025/BCT (TT 51/2025/TT-BCT). O trong = khong quy dinh.
+# base=ground: tinh tu mat dat tai diem do; base=object: tinh tu cao do dinh vat can nguoi dung nhap
+code,mo_ta,nguon,base,kv22,kv35,kv110,kv220,kv500
+dat_co_gioi,Khu vuc khong dan cu - phuong tien co gioi qua lai duoc,Bang 2.33,ground,6.5,6.5,7.5,8.5,10.5
+dat_kho_den,Khu vuc khong dan cu - kho den,Bang 2.33,ground,4.5,4.5,5.0,6.0,8.0
+dat_rat_kho_den,Khu vuc khong dan cu - rat kho den,Bang 2.33,ground,2.5,2.5,3.0,4.0,6.0
+ngoai_tang_cuong,Ben ngoai khu vuc phai tang cuong bien phap an toan,Bang 2.34,ground,6.5,6.5,7.0,8.0,
+tang_cuong,Khu vuc phai tang cuong bien phap an toan,Bang 2.36,ground,14,14,15,18,
+oto_khong_dan_cu,Duong o to - khu vuc khong co dan cu,Bang 2.42,ground,5.5,5.5,6.0,7.0,10.0
+oto_tang_cuong,Duong o to - khu vuc phai tang cuong bien phap an toan,Bang 2.42,ground,14,14,15,18,14
+oto_ngoai_tang_cuong,Duong o to - ben ngoai khu vuc tang cuong,Bang 2.42,ground,7.0,7.0,7.0,8.0,14
+cao_toc,Duong cao toc,Bang 2.42,ground,7.5,7.5,7.5,8.5,10.5
+duong_sat,Duong sat - den diem cao nhat phuong tien (nhap object_top = ray + 4.5m hoac 7.5m neu chay dien),Bang 2.43,object,3.0,3.0,3.0,4.0,7.5
+vien_thong,Cap vien thong tren khong - den cap cao nhat,Bang 2.39,object,3.0,3.0,3.0,4.0,5.0
+song_co_tau,Song co tau thuyen - den diem cao nhat phuong tien,Bang 2.47,object,1.5,1.5,2.0,3.0,4.5
+mat_nuoc,Mat nuoc noi khong co tau thuyen (muc nuoc cao nhat),Bang 2.48,object,5.5,5.5,6.0,7.0,8.0
+mat_de,Mat de,Bang 2.49,object,6,6,6,7,10
+bo_de,Bo de,Bang 2.49,object,5,5,5,6,8
+dap_tran,Mat dap tran,Bang 2.49,object,4,4,4,5,7
+nha_cong_trinh,Nha o cong trinh trong hanh lang (bat ky bo phan nao),Bang 2.37,object,3.0,3.0,4.0,6.0,
+cap_treo_ong,Duong cap van chuyen tren khong va duong ong,Bang 2.45,object,3,4,4,5,6.5
+giao_cheo_ddk,Giao cheo DDK (gia tri nho nhat gan cot - chua noi suy theo khoang cach),Bang 2.38,object,2.0,2.0,3.0,4.0,5.0
+cay,Cay (khu vuc ngoai thanh pho) - tu ngon cay den day dan thap nhat (day tran),Bang 1.6,object,2.0,2.0,3.0,4.0,6.0
